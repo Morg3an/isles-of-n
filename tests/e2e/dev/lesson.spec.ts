@@ -41,7 +41,7 @@ test('stepping by keyboard to the end finishes the step, and it is still finishe
   await button(page, 'Back').press('Enter');
   await expect(main(page)).toContainText('Look 3, from 56 to 91.');
   await page.goto('/logbook');
-  await expect(page.getByText('1 step finished, 0 answers written, 1 day played.', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 step finished, 0 answers saved, 1 day played.', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(/^1 step finished/)).toBeVisible();
 });
@@ -69,17 +69,113 @@ test('Play moves by itself, Pause stops it, and tapping a number searches for it
   await expect(main(page)).toContainText('Look 1');
 });
 
+const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Steps in Sample lesson' }).getByRole('button', { name });
+
+test('Estimate explains every option, and Next goes on by keyboard', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Estimate').click();
+  await expect(main(page).getByRole('button', { name: /^O\(/ })).toHaveText(['O(1)', 'O(log n)', 'O(n)', 'O(n²)']);
+  await button(page, 'O(n)').press('Enter');
+  await expect(main(page)).toContainText('O(n): That would need to visit every number.');
+  await expect(button(page, 'O(n) Not this one')).toBeFocused();
+  await expect(button(page, 'Next: Explain')).toHaveCount(0);
+
+  // Halfway: the wrong answer is still there after a reload, and Learn, which is not finished, opens first.
+  await page.reload();
+  await expect(tab(page, 'Learn')).toHaveAttribute('aria-current', 'step');
+  await tab(page, 'Estimate').click();
+  await expect(button(page, 'O(n) Not this one')).toBeVisible();
+
+  await button(page, 'O(1)').press('Enter');
+  await expect(main(page)).toContainText('O(1): It reads one place in the array');
+  await expect(tab(page, 'Estimate, done')).toHaveAttribute('aria-current', 'step');
+  await button(page, 'Next: Explain').press('Enter');
+  await expect(page.getByRole('region', { name: 'Explain' })).toBeFocused();
+});
+
+test('Explain: write, compare, mark yourself, and find it all again after a reload', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Explain').click();
+  const answer = page.getByRole('textbox', { name: 'Why does binary search need the numbers to be sorted?' });
+  await expect(main(page)).toContainText('You mark this one yourself. The game cannot judge what you write.');
+  await answer.fill('Because.');
+  await button(page, 'Compare with the model answer').click();
+  await expect(main(page)).toContainText('Write at least one full sentence first.');
+  await expect(page.getByRole('heading', { name: 'Model answer' })).toHaveCount(0);
+
+  // Typing in the middle must not send the cursor to the end.
+  const text = 'One look tells you which half to drop. <img src=x onerror=alert(1)>';
+  await answer.fill(text);
+  await expect(main(page)).not.toContainText('Write at least one full sentence first.');
+  await answer.press('Home');
+  await answer.pressSequentially('So: ');
+  await button(page, 'Compare with the model answer').press('Enter');
+  await expect(page.getByRole('heading', { name: 'Model answer' })).toBeFocused();
+  await page.getByRole('checkbox', { name: 'It says that one look rules out a half.' }).press('Space');
+
+  await page.reload();
+  await tab(page, 'Explain, done').click();
+  await expect(answer).toHaveValue(`So: ${text}`);
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
+  await expect(page.locator('img[src="x"]')).toHaveCount(0);
+});
+
+test('Explain says when the answer is as long as it can be', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Explain').click();
+  const full = main(page).getByText('That is the longest answer the game can keep.');
+  await page.getByRole('textbox').fill('x'.repeat(1999));
+  await expect(full).toHaveCount(0);
+  await page.getByRole('textbox').press('x');
+  await expect(full).toBeVisible();
+});
+
+test('finishing a step in another tab does not move the player off it', async ({ page, context }) => {
+  await open(page);
+  const other = await context.newPage();
+  await other.goto('/island/lighthouse-point/sample');
+  await expect(async () => {
+    await button(other, 'Step').click();
+    await expect(tab(other, 'Learn, done')).toBeVisible({ timeout: 100 });
+  }).toPass();
+  await expect(tab(page, 'Learn, done')).toHaveAttribute('aria-current', 'step');
+});
+
+test('hints come one at a time, and a new step starts with none', async ({ page }) => {
+  await open(page);
+  await button(page, 'Give me a hint').press('Enter');
+  await expect(main(page)).toContainText('Watch which half goes dark after each look.');
+  await expect(main(page)).not.toContainText('Count the looks');
+  await button(page, 'Give me another hint').press('Enter');
+  await expect(main(page)).toContainText('Count the looks');
+  await button(page, 'No more hints').press('Enter');
+  await expect(button(page, 'No more hints')).toBeFocused();
+  await tab(page, 'Estimate').click();
+  await expect(button(page, 'Give me a hint')).toBeVisible();
+});
+
 for (const width of [1280, 390, 360]) {
-  test(`${width} px: no sideways scroll, big targets, no axe problems`, async ({ page }) => {
+  test(`${width} px: every step fits, with big targets and no axe problems`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
-    await button(page, 'Step').click();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    for (const one of await main(page).getByRole('button').all()) {
-      const box = await one.boundingBox();
-      expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    for (const name of ['Learn', 'Estimate', 'Explain']) {
+      await tab(page, name).click();
+      if (name === 'Learn') {
+        await button(page, 'Step').click();
+      } else if (name === 'Estimate') {
+        await button(page, 'O(n)').click();
+        await button(page, 'O(1)').click();
+      } else {
+        await page.getByRole('textbox').fill('One look tells you which half to drop.');
+        await button(page, 'Compare with the model answer').click();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      for (const one of await main(page).locator('button, label').all()) {
+        const box = await one.boundingBox();
+        expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+      }
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     }
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
 
