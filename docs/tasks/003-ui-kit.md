@@ -30,14 +30,15 @@ The frame every screen sits in, and the parts they share.
 
 **How each point was checked**
 
-- Widths: a browser test at 1280, 720 and 360 px checks for sideways scroll, 44 px targets and where the bar sits. Screenshots looked at for 1280, 720 and 390 px.
+- Widths: a browser test at 1280, 720 and 360 px checks for sideways scroll, also with a long code name in every part that holds text, 44 px targets and where the bar sits. Screenshots looked at for 1280, 720 and 390 px.
 - Keyboard: a browser test per hover style goes through a step, an answer, the dialog and a reset with Tab, Enter and Escape, and checks both focus rings each time.
 - Hover: a browser test holds the mouse on each edge of a wide answer and checks that it does not shake.
 - Text: lint refuses text in components, also inside `? :` and `&&`, and text in `aria-label`, `alt`, `title` and `placeholder`. The development pages are exempt.
 - axe: no problems at all three widths, with the dialog open and closed.
 - High contrast mode: a screenshot shows a border around the current step and page.
+- Firefox: the development page tests passed once by hand, before long words could break. One check needed other wording there, because Firefox lists an outline's colour first. Task 006 adds Firefox to the automatic tests.
 
-**Not tested.** Firefox, Safari, real phones and screen readers. The bar's links lead to a 404 until their pages exist, so only `/dev/styles` shows the bar.
+**Not tested.** Safari, real phones and screen readers. The bar's links lead to a 404 until their pages exist, so only `/dev/styles` shows the bar.
 
 **Differs from the prototype.** The bar has Library and no Lesson, to match the routes in `docs/architecture.md`. Tilt has a longer perspective, because wide answers bent too much. The page can still scroll behind an open dialog, since stopping it made the page jump.
 

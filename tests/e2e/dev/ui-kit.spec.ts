@@ -34,7 +34,9 @@ for (const width of [1280, 720, 360]) {
     expect(small).toEqual([]);
 
     expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations).toEqual([]);
-    await page.getByRole('button', { name: 'Open the dialog' }).first().click();
+    // The last one has a long word as its title.
+    await page.getByRole('button', { name: 'Open the dialog' }).last().click();
+    expect(await page.getByRole('dialog').evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     expect((await new AxeBuilder({ page }).exclude('nextjs-portal').analyze()).violations).toEqual([]);
   });
 }
