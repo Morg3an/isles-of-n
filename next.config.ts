@@ -1,7 +1,7 @@
 import { createVanillaExtractPlugin } from '@vanilla-extract/next-plugin';
 import type { NextConfig } from 'next';
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
-import { pageHeaders } from './security-headers';
+import { pageHeaders, RUNNER_HEADERS } from './security-headers';
 
 const withVanillaExtract = createVanillaExtractPlugin();
 
@@ -11,7 +11,9 @@ export default function config(phase: string): NextConfig {
     agentRules: false,
     experimental: { agentUpgrade: false },
     headers: async () => [
-      { source: '/:path*', headers: pageHeaders(phase === PHASE_DEVELOPMENT_SERVER) },
+      // Every page but /runner: two policies on one page would both apply.
+      { source: '/:path((?!runner$).*)', headers: pageHeaders(phase === PHASE_DEVELOPMENT_SERVER) },
+      { source: '/runner', headers: RUNNER_HEADERS },
     ],
   });
 }

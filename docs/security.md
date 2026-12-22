@@ -25,9 +25,10 @@ game page ── postMessage ──► /runner frame ── creates ──► wo
 
 1. The page embeds `/runner` in `<iframe sandbox="allow-scripts">`. **Never add `allow-same-origin`.** Together they would undo the sandbox.
 2. Types are stripped on the page. The frame receives plain JavaScript.
-3. The frame starts a worker from a `blob:` URL and runs one test at a time.
-4. A test that takes over 1 second is stopped, the worker is terminated, and the next test gets a new one.
-5. The frame sends results back as plain data.
+3. The frame runs one test at a time, each in a new worker from a `blob:` URL. One test cannot change the next.
+4. A test that takes over 1 second is stopped and its worker is terminated. The clock starts when the worker is ready.
+5. The frame sends results back as plain data. Any other message from the worker ends that test at once, so a flood never builds up.
+6. Each run gets a new frame. Cancelling removes it, which stops everything inside.
 
 ### Headers for `/runner`
 
@@ -41,7 +42,7 @@ Referrer-Policy: no-referrer
 
 ### What was tested
 
-On 22 December 2026, in Chrome, against a production build served with `next start`. Each ran inside the worker.
+`tests/e2e/runner.spec.ts` runs each of these inside the worker, in Chromium, Firefox and WebKit, against a production build. All passed on 22 December 2026.
 
 | Attempt | Result |
 |---|---|
@@ -51,9 +52,11 @@ On 22 December 2026, in Chrome, against a production build served with `next sta
 | `WebSocket` | Blocked |
 | `importScripts` | Blocked |
 | `import()` | Blocked |
+| `XMLHttpRequest`, `EventSource`, `eval` | Blocked |
 | `indexedDB.open` | Denied |
+| `caches` | Chromium and Firefox deny it. WebKit gives the frame an empty store of its own: it cannot see ours, and it is gone by the next run |
 
-Firefox, Safari and Vercel's own headers are **not tested yet**. Task 006 turns this table into browser tests for all three engines.
+Vercel's own headers are **not tested yet**. The steps are in `testing.md`.
 
 ### Protocol
 
@@ -61,7 +64,7 @@ Firefox, Safari and Vercel's own headers are **not tested yet**. Task 006 turns 
 type ToFrame   = { type: 'run'; runId: string; js: string; entry: string; argsList: Json[][] };
 type FromFrame =
   | { type: 'ready' }
-  | { type: 'result'; runId: string; index: number; outcome: Outcome }
+  | { type: 'result'; runId: string; index: number; outcome: Outcome; logs: string[] }
   | { type: 'finished'; runId: string };
 type Outcome =
   | { kind: 'returned'; json: string }
@@ -73,7 +76,8 @@ type Outcome =
 - The frame accepts a message only if `event.source` is its parent.
 - Both sides check the shape and ignore anything unexpected, including an old `runId`.
 - Only each test's `args` go to the frame. Expected values stay on the page, and the comparison happens there. `src/runner/protocol.ts` defines its own types, because `runner` must not import `content`.
-- Limits: code 50 KB, one result 10 KB, 100 log lines for each test, one run at a time. Anything over is cut and labelled.
+- Limits: code 50 KB, one result 10 KB, 100 log lines of 1,000 characters for each test, one run at a time. Longer code is refused. Longer results and logs are cut and labelled.
+- `json` is text to show and compare. For `undefined`, `NaN` or a cut result it is not valid JSON, so such a result never matches an expected value. A test that times out has no logs.
 - Show results as text. Never as HTML.
 
 ## Reading player code
