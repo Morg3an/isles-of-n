@@ -17,6 +17,8 @@ const LOOKS: Record<string, PlayerStyle> = {
 
 const STEPS = ['Learn', 'Estimate', 'Predict', 'Order', 'Explain', 'Fix'].map((label, i) => ({ id: label, label, done: i < 2 }));
 
+const LONG = 'Collections.binarySearchInsertionPoint(values)';
+
 export function Gallery() {
   const [hover, setHover] = useState<Look['hover']>('lift');
   const [calm, setCalm] = useState(false);
@@ -46,6 +48,7 @@ export function Gallery() {
             <Parts name={name} style={style} />
           </World>
         ))}
+        <LongWords />
       </div>
     </Shell>
   );
@@ -82,7 +85,7 @@ function Parts({ name, style }: { name: string; style: PlayerStyle }) {
             <OptionButton result={chosen ? 'wrong' : undefined} onClick={() => setChosen(true)}>
               O(n)
             </OptionButton>
-            <OptionButton>Collections.binarySearchInsertionPoint(values)</OptionButton>
+            <OptionButton>{LONG}</OptionButton>
           </div>
           <Note>Each check drops half of what is left.</Note>
           <div className={css.row}>
@@ -96,6 +99,29 @@ function Parts({ name, style }: { name: string; style: PlayerStyle }) {
       </Panel>
       <Dialog open={open} onClose={() => setOpen(false)} title={name}>
         <p>Press Escape or the button to close it.</p>
+      </Dialog>
+    </section>
+  );
+}
+
+/** Lessons hold long code names. They must break onto a new line, not make a phone page scroll sideways. */
+function LongWords() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-label={LONG} className={css.stack}>
+      <h2 className={onSea}>{LONG}</h2>
+      <Steps lesson="Long words" steps={[{ id: LONG, label: LONG, done: true }]} current={LONG} onSelect={() => undefined} />
+      <Panel>
+        <div className={css.stack}>
+          <p>{LONG}</p>
+          <Note>{LONG}</Note>
+          <div className={css.row}>
+            <Button onClick={() => setOpen(true)}>Open the dialog {LONG}</Button>
+          </div>
+        </div>
+      </Panel>
+      <Dialog open={open} onClose={() => setOpen(false)} title={LONG}>
+        <p>{LONG}</p>
       </Dialog>
     </section>
   );
