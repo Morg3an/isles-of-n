@@ -7,10 +7,10 @@ const lines = messages.genny;
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
-function setup(random = () => 0) {
+function setup(random = () => 0, mayRoam = () => true) {
   const views: View[] = [];
   const move = vi.fn<(to: 'another' | 'nearest') => void>();
-  const brain = createBrain({ show: (view) => void views.push(view), move, mayRoam: () => true, random });
+  const brain = createBrain({ show: (view) => void views.push(view), move, mayRoam, random });
   const now = () => {
     const view = views.at(-1);
     if (!view) throw new Error('nothing shown yet');
@@ -156,7 +156,8 @@ test('when nothing happens she moves every 7 to 12 seconds, and sometimes shows 
 });
 
 test('sent away, she stays out of sight until her next move, unless she has something to say', () => {
-  const { brain, move, now, poke } = setup();
+  // The keyboard is still on her button, which must not keep her away.
+  const { brain, move, now, poke } = setup(() => 0, () => false);
   poke(1);
   brain.hide();
   vi.advanceTimersByTime(6900);

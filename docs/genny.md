@@ -65,7 +65,7 @@ She pops up from behind the top edge of a panel (a "perch"). Any component can o
 
 "Go and hide" sends her out of sight until her next move, or until she has something to say.
 
-She does not wander off while the keyboard focus is on her or in her menu.
+She does not wander off while the keyboard focus is on her or in her menu. If she was sent away, she still comes back.
 
 ## Using her in a feature
 

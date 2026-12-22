@@ -88,7 +88,7 @@ export function createBrain({ show, move, mayRoam, random = Math.random }: Body)
 
   function roam() {
     after(7000 + random() * 5000, 'roam', () => {
-      if (!view.text && !sulking && mayRoam()) hop('another', random() < 0.5 ? 'peek' : 'up');
+      if (!view.text && !sulking && (view.pose === 'hidden' || mayRoam())) hop('another', random() < 0.5 ? 'peek' : 'up');
       roam();
     });
   }
