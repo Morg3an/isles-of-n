@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { Learn } from '@/features/lesson';
+import { LessonScreen } from '@/features/lesson';
 import { GameShell } from '@/features/save';
 import { Note } from '@/ui/kit';
 import { onSea } from '@/ui/world.css';
@@ -19,8 +19,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     <GameShell>
       <h1 className={onSea}>{lesson.title}</h1>
       {lesson.review.status === 'draft' && <Note>{messages.lesson.draft}</Note>}
-      {/* Task 010 adds the other kinds. */}
-      {lesson.steps.map((step) => step.kind === 'learn' && <Learn key={step.id} id={`${id}/${lessonId}/${step.id}`} step={step} />)}
+      <LessonScreen path={`${id}/${lessonId}`} title={lesson.title} steps={lesson.steps} />
     </GameShell>
   );
 }

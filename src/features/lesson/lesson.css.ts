@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { colours } from '@/ui/tokens.css';
 
 export const columns = style({
@@ -28,3 +28,30 @@ export const line = style({
   // Solid yellow with its own dark text: the contrast guard does not check a tint.
   selectors: { '&[aria-current]': { borderColor: colours.sunEdge, background: colours.sun, color: colours.sunInk } },
 });
+
+export const question = style({ padding: 0, fontSize: 20, fontWeight: 600 });
+
+export const options = style({ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 });
+
+/** A message that is not there yet. It has to be on the page for screen readers, but takes no room in a `stack`. */
+export const message = style({});
+globalStyle(`${message}:empty + *`, { marginTop: -16 });
+
+export const hints = style({ display: 'grid', gap: 8, margin: 0, paddingLeft: 24 });
+
+export const answer = style({
+  width: '100%',
+  minHeight: 150,
+  padding: 14,
+  border: `1px solid ${colours.soft}`,
+  borderRadius: 14,
+  resize: 'vertical',
+  background: colours.codeBackground,
+  color: colours.ink,
+});
+
+export const points = style({ minWidth: 0, margin: 0, padding: 0, border: 0 });
+
+export const point = style({ display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, cursor: 'pointer' });
+
+export const tick = style({ flex: 'none', width: 22, height: 22, margin: 0, accentColor: colours.sun });

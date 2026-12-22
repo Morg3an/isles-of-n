@@ -12,7 +12,7 @@ globalStyle('html', { scrollPaddingBlock: 88, WebkitTextSizeAdjust: '100%' });
 globalStyle('body', { margin: 0, font: '400 16px/1.5 var(--font-text), system-ui, sans-serif', overflowWrap: 'anywhere' });
 globalStyle('h1, h2, h3, p', { margin: 0 });
 globalStyle('h1, h2, h3', { lineHeight: 1.2, fontWeight: 600 });
-globalStyle('button, select, input', { font: 'inherit' });
+globalStyle('button, select, input, textarea', { font: 'inherit' });
 
 // No ligatures: beginners must see the characters they have to type.
 globalStyle('code, pre', { fontFamily: 'var(--font-code)', fontVariantLigatures: 'none' });

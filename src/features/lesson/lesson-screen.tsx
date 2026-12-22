@@ -1,0 +1,87 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { finishStep } from '@/domain/save';
+import { updateSave, useSave } from '@/features/save';
+import { Button, Panel, Steps } from '@/ui/kit';
+import type { Step } from '../../../content/types';
+import { messages } from '../../../messages/en';
+import { Estimate } from './estimate';
+import { Explain } from './explain';
+import { Hints } from './hints';
+import { Learn } from './learn';
+import * as css from './lesson.css';
+
+/** What every step's screen gets. `id` is the step's place in a save, such as "lighthouse-point/halving/learn". */
+export interface StepProps<Kind extends Step['kind']> {
+  id: string;
+  step: Extract<Step, { kind: Kind }>;
+  done: boolean;
+  onDone: () => void;
+}
+
+// Predict and Order are the next parts of task 010. Fix and Build are task 011.
+const READY: readonly Step['kind'][] = ['learn', 'estimate', 'explain'];
+
+/** One step at a time. `path` is the lesson's place in a save, such as "lighthouse-point/halving". */
+export function LessonScreen({ path, title, steps: all }: { path: string; title: string; steps: readonly Step[] }) {
+  const finished = useSave().save.steps;
+  const [chosen, setChosen] = useState<string>();
+  const section = useRef<HTMLElement>(null);
+
+  const steps = all.filter(({ kind }) => READY.includes(kind));
+  const isDone = (step: Step) => `${path}/${step.id}` in finished;
+  // Coming back opens the first step that is not finished.
+  const step = steps.find((one) => one.id === chosen) ?? steps.find((one) => !isDone(one)) ?? steps[0];
+  if (!step) return null;
+  const next = steps[steps.indexOf(step) + 1];
+  const id = `${path}/${step.id}`;
+  const shared = { id, done: isDone(step), onDone };
+
+  function onDone() {
+    // Stay here: without a choice, finishing this step would open the next one.
+    setChosen(step?.id);
+    updateSave((save) => finishStep(save, id, new Date()));
+  }
+
+  function goOn(to: string) {
+    // The button is about to disappear, so the keyboard moves to the top of the new step.
+    flushSync(() => setChosen(to));
+    section.current?.focus();
+  }
+
+  return (
+    <>
+      <Steps
+        lesson={title}
+        steps={steps.map((one) => ({ id: one.id, label: messages.lesson.kinds[one.kind], done: isDone(one) }))}
+        current={step.id}
+        onSelect={setChosen}
+      />
+      <section
+        ref={section}
+        key={step.id}
+        tabIndex={-1}
+        aria-label={messages.lesson.kinds[step.kind]}
+        className={css.stack}
+        // Stay on this step once it is in use, even if another tab finishes it.
+        onFocusCapture={() => setChosen(step.id)}
+      >
+        {step.kind === 'learn' && <Learn step={step} {...shared} />}
+        {step.kind === 'estimate' && <Estimate step={step} {...shared} />}
+        {step.kind === 'explain' && <Explain step={step} {...shared} />}
+        <Panel>
+          <div className={css.stack}>
+            <Hints hints={step.hints} />
+            {shared.done && next && (
+              <div className={css.row}>
+                <Button kind="main" onClick={() => goOn(next.id)}>{messages.lesson.next(messages.lesson.kinds[next.kind])}</Button>
+              </div>
+            )}
+          </div>
+        </Panel>
+      </section>
+    </>
+  );
+}

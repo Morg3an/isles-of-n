@@ -15,7 +15,24 @@ export const messages = {
     library: 'Library',
     style: 'Style',
   },
-  lesson: { draft: 'Draft' },
+  lesson: {
+    draft: 'Draft',
+    kinds: { learn: 'Learn', estimate: 'Estimate', predict: 'Predict', order: 'Order', explain: 'Explain', fix: 'Fix', build: 'Build' },
+    next: (step: string) => `Next: ${step}`,
+  },
+  hints: { more: (shown: number) => (shown === 0 ? 'Give me a hint' : 'Give me another hint'), none: 'No more hints' },
+  estimate: {
+    question: 'How does the number of steps grow with n?',
+    why: (growth: string, why: string) => `${growth}: ${why}`,
+  },
+  explain: {
+    honest: 'You mark this one yourself. The game cannot judge what you write. Answer in your own words first, then compare it with a model answer.',
+    short: 'Write at least one full sentence first.',
+    full: 'That is the longest answer the game can keep.',
+    compare: 'Compare with the model answer',
+    model: 'Model answer',
+    points: 'Tick what your answer says too',
+  },
   option: { right: 'Right', wrong: 'Not this one' },
   steps: {
     label: (lesson: string) => `Steps in ${lesson}`,
@@ -37,7 +54,7 @@ export const messages = {
   save: {
     title: 'Your progress',
     summary: (steps: number, drafts: number, days: number) =>
-      `${count(steps, 'step', 'steps')} finished, ${count(drafts, 'answer', 'answers')} written, ${count(days, 'day', 'days')} played.`,
+      `${count(steps, 'step', 'steps')} finished, ${count(drafts, 'answer', 'answers')} saved, ${count(days, 'day', 'days')} played.`,
     where: 'It is kept in this browser only. To move it to another device, download it here and open the file there.',
     export: 'Download my progress',
     import: 'Open a progress file',

@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { Button, Note, Panel } from '@/ui/kit';
 import { messages } from '../../../messages/en';
+import { Code } from './code';
 import * as css from './lesson.css';
 
 /** Something to step through. The player knows nothing else about it, so a new visual needs only one of these. */
@@ -72,7 +73,6 @@ export function Player<Input, State>({ visual, onEnd }: { visual: Visual<Input, 
   });
 
   if (state === undefined) return null;
-  const line = visual.line(input, state);
   return (
     <div className={css.columns}>
       <Panel>
@@ -89,12 +89,7 @@ export function Player<Input, State>({ visual, onEnd }: { visual: Visual<Input, 
         </div>
       </Panel>
       <Panel>
-        {/* It can scroll sideways, so the keyboard has to reach it. */}
-        <pre className={css.code} tabIndex={0} aria-label={messages.player.code} role="region">
-          {code.split('\n').map((text, i) => (
-            <span key={i} className={css.line} aria-current={i === line || undefined}>{text}</span>
-          ))}
-        </pre>
+        <Code code={code} line={visual.line(input, state)} />
       </Panel>
     </div>
   );

@@ -36,7 +36,7 @@ test('a save moves between browsers as a file, by keyboard, and survives a reloa
   await expect(page.getByText(/^0 steps .* 0 days played/)).toBeVisible();
   await pick(page, JSON.stringify(SAVE));
   const dialog = page.getByRole('dialog', { name: 'Replace your progress?' });
-  await expect(dialog).toContainText('In the file: 1 step finished, 0 answers written, 2 days played. Saved on 22 December 2026.');
+  await expect(dialog).toContainText('In the file: 1 step finished, 0 answers saved, 2 days played. Saved on 22 December 2026.');
   expect(await stored(page)).toBeNull();
   await dialog.getByRole('button', { name: 'Replace my progress' }).press('Enter');
   await expect(page.getByText('Your progress has been replaced.')).toBeVisible();
