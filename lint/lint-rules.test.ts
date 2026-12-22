@@ -20,6 +20,7 @@ test.each([
   ['src/runner/host.ts', "import '@/detect/detect';"],
   ['src/detect/worker.ts', "void import('../runner/host');"],
   ['src/detect/worker.ts', 'void import(`../runner/host`);'],
+  ['src/detect/watch.ts', "new Worker(new URL('../runner/worker.ts', import.meta.url));"],
   ['src/detect/worker.ts', "import '@/ui/button';"],
   ['src/runner/host.ts', "import '@/ui/button';"],
   ['src/runner/host.ts', "export type T = import('react').ReactNode;"],

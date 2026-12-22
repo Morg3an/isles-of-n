@@ -15,7 +15,7 @@ Versions were current on 22 December 2026. "Proven" means it worked in a small t
 | Styles | vanilla-extract | Proven, with a flag. See below |
 | Code editor | CodeMirror 6 | Lighter than Monaco and usable on phones |
 | Stripping types | Sucrase | Fast, but does not check types |
-| Reading code | The TypeScript 6 parser, loaded on demand | In `src/detect/` |
+| Reading code | Lezer (`@lezer/javascript`), loaded on demand | In `src/detect/`. CodeMirror uses it too |
 | Checking untrusted data | Zod 4 | Imported saves |
 | Unit tests | Vitest | |
 | Browser tests | Playwright | |
@@ -26,7 +26,7 @@ Versions were current on 22 December 2026. "Proven" means it worked in a small t
 
 **vanilla-extract and Turbopack.** Next.js 16 builds with Turbopack by default, and the vanilla-extract plugin then stops the build with an error about a webpack config. Building with `--webpack` works, so use `next dev --webpack` and `next build --webpack`. The plugin's `unstable_turbopack: { mode: 'on' }` option also built correctly, but its name says what it is. Revisit when it is stable.
 
-**TypeScript 7.** Stay on 6.0 for two reasons. `typescript-eslint` 8.77 accepts versions below 6.1 only. The `typescript@7` package also has no `createSourceFile` or `transpileModule` in its main export, and Genny's code reading needs a parser that runs in the browser.
+**TypeScript 7.** Stay on 6.0, because `typescript-eslint` 8.77 accepts versions below 6.1 only.
 
 **`bun test` is not `bun run test`.** The first is Bun's own test runner and ignores the Vitest setup. Always use `bun run test`.
 
@@ -40,7 +40,7 @@ src/
                   /boss/[id], /logbook, /library, /style, /runner
   features/       map, lesson, arcade, boss, genny, logbook, library, style-lab, rest, save
   runner/         host.ts (page side), frame.ts, worker.ts, protocol.ts
-  detect/         rules/, detect.ts, worker.ts
+  detect/         rules/, detect.ts, worker.ts, watch.ts (page side)
   domain/         progress, review, xp, unlock, contrast, save
   ui/             components, icons, tokens.css.ts
 content/          see content-guide.md
@@ -58,7 +58,7 @@ Player code takes two paths that never meet.
 |---|---|---|
 | Question | Does it work? | What would Genny say about it? |
 | When | On "Run the tests" | 600 ms after typing stops |
-| How | Sucrase strips types, then a sandboxed worker runs it | TypeScript parses it into a syntax tree, and rules look at the tree |
+| How | Sucrase strips types, then a sandboxed worker runs it | Lezer parses it into a syntax tree, and rules look at the tree |
 | Executes player code | Yes | Never |
 | Where | A worker inside the sandboxed frame, killed on timeout | Our own worker, on our own page |
 | If it fails | The player sees why | Genny stays quiet, and nothing else changes |
@@ -67,7 +67,9 @@ Two reasons for the split. The stripper throws types away, so it cannot notice `
 
 Detection uses the syntax tree, not text matching. A regular expression would react to `any` inside a comment, a string or a name like `company`.
 
-Rules for the first release: `any` in a type position, `sort()` with no comparator, `while (true)` with no `break`, `return` or `throw`, and a loop nested directly in a loop. Each rule is one small function with tests for what it must catch and must ignore.
+Rules for the first release: `any` in a type position, `sort()` with no comparator, `while (true)` with no `break`, `return`, `throw` or `yield`, and a loop nested directly in a loop. Each rule is one small function with tests for what it must catch and must ignore. A `break` counts only if it leaves that loop and can be reached. A nested loop counts only as a statement of the outer loop, not behind an `if` or in a function.
+
+The tree has no types, so `sort()` on a list of words is remarked on too.
 
 ## State
 

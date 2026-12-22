@@ -42,6 +42,8 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 34 | 2026-12-22 | Sucrase 3.35.1 strips the types from player code | 47 KB compressed, against about 1 MB for TypeScript | M |
 | 35 | 2026-12-22 | Every test gets a new worker, and every run a new frame | One test cannot change the next, and cancelling needs no message of its own | P |
 | 36 | 2026-12-22 | Results carry the test's log lines | The protocol had a limit for logs but no place for them | P |
+| 37 | 2026-12-22 | Lezer reads player code, not the TypeScript parser. Changes part of 20 | 47 KB compressed, against about 1 MB, and made for half-typed code | M |
+| 38 | 2026-12-22 | Genny is thoughtful, not worried, about a loop in a loop | Nested loops are often right | M |
 
 ## Open questions
 

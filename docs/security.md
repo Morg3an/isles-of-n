@@ -86,7 +86,7 @@ type Outcome =
 
 ## Reading player code
 
-`src/detect/` parses code and never runs it. It works in its own worker on our origin, so a rule must never evaluate, import or build code from what it reads. Very long input is skipped.
+`src/detect/` parses code and never runs it. It works in its own worker on our origin, so a rule must never evaluate, import or build code from what it reads. Input of 50,000 characters or more is skipped.
 
 ## Headers for every other page
 

@@ -42,7 +42,8 @@ function problem(root: string, file: string, specifier: string): string | undefi
 
 /** The string being imported, or undefined for `export const x` and computed imports. */
 function specifierOf(node: object): string | undefined {
-  const source: unknown = 'source' in node ? node.source : undefined;
+  // new URL('./worker.ts', import.meta.url) is how a worker's file is named.
+  const source: unknown = 'source' in node ? node.source : 'arguments' in node && Array.isArray(node.arguments) ? node.arguments[0] : undefined;
   if (typeof source !== 'object' || source === null) return undefined;
   if ('value' in source && typeof source.value === 'string') return source.value;
   // import(`../runner/host`): backticks with nothing to fill in are a plain string.
@@ -68,6 +69,7 @@ export const importBoundaries: Rule.RuleModule = {
       ExportAllDeclaration: check,
       ImportExpression: check,
       TSImportType: check,
+      'NewExpression[callee.name="URL"][arguments.1.type="MemberExpression"]': check,
     };
   },
 };
