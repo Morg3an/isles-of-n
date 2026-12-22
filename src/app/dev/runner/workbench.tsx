@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { watchCode } from '@/detect/watch';
 import { DEFAULT_LOOK } from '@/domain/style';
+import { Genny, tellGenny } from '@/features/genny';
 import { cancelRun, runTests } from '@/runner/host';
 import { Button, Panel } from '@/ui/kit';
 import { Shell } from '@/ui/shell';
@@ -19,6 +21,18 @@ export function Workbench() {
   const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [code, setCode] = useState(SAMPLE);
   const [lines, setLines] = useState<readonly string[]>([]);
+  const watch = useRef<ReturnType<typeof watchCode>>(undefined);
+
+  useEffect(() => {
+    const started = watchCode((name) => tellGenny(`detect:${name}`));
+    watch.current = started;
+    return started.stop;
+  }, []);
+
+  function edit(text: string) {
+    setCode(text);
+    watch.current?.changed(text);
+  }
 
   async function run() {
     setLines(['running']);
@@ -31,9 +45,9 @@ export function Workbench() {
       <div className={css.stack}>
         <h1 className={onSea}>Code runner</h1>
         <Panel>
-          <label className={css.field}>
+          <label className={css.stack}>
             Code
-            <textarea rows={8} cols={36} value={code} disabled={!ready} onChange={(event) => setCode(event.target.value)} spellCheck={false} />
+            <textarea rows={8} cols={36} value={code} disabled={!ready} onChange={(event) => edit(event.target.value)} spellCheck={false} style={{ width: '100%', marginBottom: 12 }} />
           </label>
           <div className={css.row}>
             <Button onClick={() => void run()}>Run double(1), double(2), double(3)</Button>
@@ -46,6 +60,7 @@ export function Workbench() {
           </div>
         </Panel>
       </div>
+      <Genny setting="on" />
     </Shell>
   );
 }

@@ -15,6 +15,7 @@ const EVENTS = [
   ['detect:any', 'shocked'],
   ['detect:while-true', 'worried'],
   ['detect:sort-no-comparator', 'smug'],
+  ['detect:nested-loop', 'thinking'],
 ] as const satisfies readonly (readonly [keyof typeof messages.genny.events, Mood])[];
 export type GennyEvent = (typeof EVENTS)[number][0];
 

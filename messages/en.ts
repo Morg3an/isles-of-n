@@ -63,6 +63,7 @@ export const messages = {
       'detect:any': ['Did you just type `any`?! In MY sea?', 'An `any`! Quick, give it a real type.', '`any` again. He gets in everywhere.'],
       'detect:while-true': ['while (true)… you do have a way out, right?', 'A loop with no end. I’m holding on to something.', 'That loop needs a door. Is there a break?'],
       'detect:sort-no-comparator': ['sort() with no compare function. Bold.', 'sort() thinks 10 comes before 9. I warned it.', 'sort() is reading your numbers as words.'],
+      'detect:nested-loop': ['A loop in a loop. How many steps is that for 100 items?', 'Two loops deep. Try counting the steps.', 'Loops inside loops. Fine when small, slow when big.'],
     },
   },
 };

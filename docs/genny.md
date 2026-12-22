@@ -39,6 +39,7 @@ A test checks that every line in `messages/en.ts` under `genny` is unique.
 | `detect:any` | shocked | Did you just type `any`?! In MY sea? |
 | `detect:sort-no-comparator` | smug | sort() with no compare function. Bold. |
 | `detect:while-true` | worried | while (true)… you do have a way out, right? |
+| `detect:nested-loop` | thinking | A loop in a loop. How many steps is that for 100 items? |
 | `run:all-passed` | excited | ALL GREEN! |
 | `run:some-failed` | sad | Two still red. We're close. |
 | `run:timed-out` | dizzy | Round and round… that loop never ends. |
@@ -74,9 +75,10 @@ Import from `@/features/genny`:
 - `<Genny setting="on" />` goes once on a page, last inside its `World`.
 - `<Panel ref={usePerch()}>` lets her sit there. Leave about 90 px free above it.
 - `tellGenny('run:some-failed', 2)` sends an event. It does nothing when she is off.
+- `watchCode((name) => tellGenny(`detect:${name}`))`, from `@/detect/watch`, makes her read code. Call `changed(code)` on every edit and `stop()` when the editor goes.
 - `useGennyHint(text)` puts a hint in her menu and returns a function that makes her say it. Show the hint on the page too, because she can be off.
 
-`/dev/styles` shows all of it.
+`/dev/styles` shows all of it except code reading, which is on `/dev/runner`.
 
 ## Poking and sulking
 
