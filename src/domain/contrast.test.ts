@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { contrast, guardStyle, lowestContrast } from './contrast';
-import { PALETTES, PRESETS, type PlayerStyle } from './style';
+import { contrast, guardStyle, lowestContrast, needsOutline } from './contrast';
+import { GENNY_PALETTES, PALETTES, PRESETS, type PlayerStyle } from './style';
 
 const custom = (start: string, end: string, glass: number, panels: PlayerStyle['panels']): PlayerStyle => ({
   start, end, glass, panels, angle: 165, blur: 14, corners: 20,
@@ -90,6 +90,12 @@ test('headings on the bare gradient are white, navy, or moved to a strip', () =>
   expect(guardStyle(custom('#000000', '#ffffff', 62, 'dark')).heading).toBe('strip');
   // Navy passes at 9 points here, but drops to 4.48 between them.
   expect(guardStyle(custom('#f94c73', '#72c26f', 62, 'dark')).heading).toBe('strip');
+});
+
+test('Genny gets an outline only where her body would blend into the sea', () => {
+  expect(needsOutline(PRESETS['Compiler blue'], GENNY_PALETTES.Compiler)).toBe(false);
+  expect(needsOutline(PRESETS['Compiler blue'], GENNY_PALETTES.Ink)).toBe(true);
+  expect(needsOutline(PRESETS.Daylight, GENNY_PALETTES.Banana)).toBe(true);
 });
 
 // The two focus rings touch, so whatever is behind them, at least one differs from it by the square root of this.

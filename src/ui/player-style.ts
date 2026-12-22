@@ -1,8 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { GuardedStyle } from '../domain/contrast';
-import { PALETTES, type GENNY_PALETTES } from '../domain/style';
-
-type GennyPalette = (typeof GENNY_PALETTES)[keyof typeof GENNY_PALETTES];
+import { PALETTES, type GennyPalette } from '../domain/style';
 
 /** Names of the CSS variables a player's style sets. tokens.css.ts reads them, `playerVars` fills them in. */
 export const PLAYER_VARS = {

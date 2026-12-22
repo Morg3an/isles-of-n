@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { guardStyle } from '../domain/contrast';
+import { guardStyle, needsOutline } from '../domain/contrast';
 import { GENNY_PALETTES, type Look } from '../domain/style';
 import { playerVars } from './player-style';
 import { panelThemes } from './tokens.css';
@@ -14,6 +14,7 @@ export function World({ look, className = '', children }: { look: Look; classNam
       style={{ ...playerVars(style, GENNY_PALETTES[look.genny]), colorScheme: style.panels }}
       data-hover={look.hover}
       data-calm={look.calm || undefined}
+      data-genny-outline={needsOutline(style, GENNY_PALETTES[look.genny]) || undefined}
       data-strip={style.heading === 'strip' || undefined}
     >
       {children}

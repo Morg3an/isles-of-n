@@ -41,6 +41,11 @@ export const GENNY_PALETTES = {
   Ink: { light: '#8a9cc8', dark: '#26345f' },
 } as const;
 
+export type GennyPalette = (typeof GENNY_PALETTES)[keyof typeof GENNY_PALETTES];
+
+/** `calm` stops only her movement. The `calm` of a `Look` stops everyone's. */
+export const GENNY_SETTINGS = ['on', 'calm', 'off'] as const;
+
 export const HOVERS = ['lift', 'glow', 'tilt', 'squish', 'none'] as const;
 
 /** Everything about how the game looks that a player can choose. */

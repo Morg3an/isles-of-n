@@ -1,4 +1,4 @@
-import { PALETTES, type PlayerStyle } from './style';
+import { PALETTES, type GennyPalette, type PlayerStyle } from './style';
 
 const MINIMUM = 4.5;
 const TEXT = ['ink', 'soft', 'ok', 'bad', 'keyword', 'type', 'number', 'string', 'comment'] as const;
@@ -69,4 +69,10 @@ export function guardStyle(style: PlayerStyle): GuardedStyle {
   // Written as "not enough", so a broken colour (NaN) ends at solid panels instead of slipping through.
   while (usedGlass < 100 && !(lowestContrast(style, usedGlass) >= MINIMUM)) usedGlass = Math.min(100, usedGlass + 1);
   return { ...style, usedGlass, heading: headingOn(style) };
+}
+
+/** Whether Genny is hard to see somewhere on the sea. Her body counts as the colour halfway between her two. */
+export function needsOutline(style: PlayerStyle, { light, dark }: GennyPalette): boolean {
+  const body = luminance(mix(rgb(light), rgb(dark), 0.5));
+  return gradient(style, 9).some((behind) => ratio(body, luminance(behind)) < 1.5);
 }
