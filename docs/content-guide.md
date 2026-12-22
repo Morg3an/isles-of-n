@@ -1,0 +1,123 @@
+# Content guide
+
+Content is typed data in `content/en/`. A mistake in its shape fails the type check, and a mistake in its facts should fail `bun run check:content`.
+
+## Layout
+
+```
+content/
+  types.ts
+  en/
+    islands.ts
+    lighthouse-point/
+      island.ts            lessons, order, review status
+      halving.lesson.ts    one lesson: six steps
+      build.ts
+      library.ts
+```
+
+## Types
+
+This is the agreed shape. Changing it needs a decision in `decisions.md`.
+
+```ts
+export type Growth = 'O(1)' | 'O(log n)' | 'O(n)' | 'O(n log n)' | 'O(n²)';
+export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
+
+export interface Review {
+  status: 'draft' | 'reviewed';
+  reviewedOn?: string; // ISO date. Set by Morgan only.
+}
+
+export interface TestCase { args: readonly Json[]; expected: Json; note?: string }
+export interface Option { text: string; correct?: true; why: string }
+
+interface StepBase { id: string; hints: readonly string[] }
+
+export type Step =
+  | (StepBase & { kind: 'learn'; visual: VisualId; intro: string })
+  | (StepBase & { kind: 'estimate'; code: string; answer: Growth; why: Partial<Record<Growth, string>> })
+  | (StepBase & { kind: 'predict'; mode: 'output'; code: string; options: readonly Option[] })
+  | (StepBase & { kind: 'predict'; mode: 'trace'; visual: VisualId; input: Json; fields: readonly string[]; rounds: number })
+  | (StepBase & { kind: 'order'; prompt: string; lines: readonly string[]; alsoCorrect?: readonly (readonly number[])[]; extra?: readonly string[] })
+  | (StepBase & { kind: 'explain'; question: string; model: string; points: readonly string[] })
+  | (StepBase & { kind: 'fix' | 'build'; prompt: string; entry: string; starter: string; solution: string; tests: readonly TestCase[] });
+
+export interface Lesson { id: string; title: string; minutes: number; steps: readonly Step[]; review: Review }
+```
+
+Trace answers are not written by hand. The visual's own trace function produces them, so the picture and the answer cannot disagree.
+
+Ids are permanent once released. Use lower case with hyphens.
+
+## Who does what
+
+1. An agent drafts a lesson with `status: 'draft'`.
+2. `bun run check:content` passes.
+3. Morgan plays it and edits it.
+4. Morgan sets `status: 'reviewed'` and the date.
+
+Drafts appear in development with a "Draft" label. The production build leaves them out. If a reviewed lesson's content changes later, it goes back to `draft`.
+
+Lessons from outside contributors follow the same four steps, whether or not AI helped write them. Read their code before running it: see `security.md`.
+
+Agents: never set `reviewed`. When you hand over a draft, list anything you were unsure about.
+
+### What we tell players
+
+The About page carries this line:
+
+> Lessons are drafted with AI, then checked and edited by a person before they're published.
+
+Say only "AI". Do not name a company, model or product, on the site or in the README. The line must stay true: it is why drafts never ship.
+
+## What the content check proves
+
+- ids are unique, and every reference points at something
+- every `solution` passes all its tests
+- every `fix` starter fails at least one test, and passes at least one
+- every accepted order in `order` steps passes a real run, and swapping any two neighbouring lines gives a program that fails, or an order that is listed
+- the `output` answer matches what the code really prints
+- each `output` step has exactly one correct option, and every option has its own `why`
+- each step has 2 or 3 hints, and no hint contains the solution
+- solutions compile in strict mode and contain no `any`
+- library links have a `checkedOn` date
+
+Content code is ours, so this check may run it in Node. Player code never runs in Node.
+
+## Writing style
+
+Write for someone clever who is new to this.
+
+- Short sentences and common words. One new idea at a time.
+- Say what a term means the first time it appears.
+- Start with the concrete example, then the rule.
+- Never write "simply", "just", "obviously" or "easy".
+- British spelling. Sentence case for headings and buttons. No emoji.
+- Buttons say what they do: "Run the tests", not "Submit".
+- Errors say what happened and what to try.
+
+For code:
+
+- strict TypeScript, with types on every parameter and return value
+- real names (`target`, `lowest`), except well-known ones such as `lo`, `hi`, `mid`, `i`
+- no line over 60 characters, so it fits a phone
+- never `any`, except where the lesson is about it
+
+## Accuracy
+
+- Run the code before you say what it does.
+- Separate the language rule from what engines usually do. `shift()` is "usually O(n)", because the specification does not promise a cost.
+- Say "average" or "worst case" when they differ. Hash map lookup is O(1) on average.
+- Problems must be our own. Classic ideas are fine. Do not copy wording or examples from LeetCode, books or courses.
+
+## Translation
+
+English is the only language for now, but nothing should block another one.
+
+- Interface text and Genny's lines live in `messages/en.ts`. No visible string in a component.
+- Lesson text lives in `content/en/`. Another language gets its own folder with the same ids, and falls back to English lesson by lesson.
+- Never build a sentence by joining pieces. Use a function in `messages/en.ts` that takes the values, including for plurals.
+- Code, identifiers and Big O stay in English.
+- Leave room: text should fit when it is 40% longer.
+- Kiswahili is the likely second language.

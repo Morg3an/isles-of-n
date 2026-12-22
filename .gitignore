@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Local settings and secrets
+.env*
+.vercel/
+
+# Agent files: shared guidance lives in AGENTS.md and docs/
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+
+# The prototype, kept only on Morgan's machine
+_reference/
