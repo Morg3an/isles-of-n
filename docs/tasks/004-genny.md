@@ -58,4 +58,4 @@ Also looked at by eye at 1280 and 390 px.
 
 ## Found along the way
 
-- None.
+- For 011: two lines of her speech are 67 px tall and the top bar is 64 px (56 px on phones), so leave a little space above the first line of code.
