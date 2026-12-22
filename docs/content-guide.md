@@ -87,7 +87,8 @@ Say only "AI". Do not name a company, model or product, on the site or in the RE
 - the `output` answer matches what the code really prints
 - each `output` step has exactly one correct option, and every option has its own `why` and its own text
 - no `extra` line in an `order` step is also a real line, or passes the tests in place of one
-- every `explain` step has a model answer and at least one point
+- every `estimate` step has four growth options, each with its own `why`, and one is the answer
+- every `explain` step has a model answer and 2 to 4 points, none of them blank
 - each step has 2 or 3 hints, and no hint contains the solution: the growth, the right option, the model answer, or any line of code the player has to write
 - solutions, `fix` starters and example code compile in strict mode. A `build` starter may be unfinished, but it must be readable
 - solutions contain no `any`

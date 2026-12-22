@@ -53,12 +53,14 @@ export function checkContent(islands: readonly Island[], files: readonly string[
           compile('solution', step.lines.join('\n'));
         } else if (step.kind === 'estimate') {
           if (!step.why[step.answer]?.trim()) report(`the answer ${step.answer} has no "why"`);
+          if (Object.values(step.why).filter((why) => why.trim()).length !== 4) report('needs four options, each with a "why"');
           compile('example', step.code);
         } else if (step.kind === 'predict' && step.mode === 'output') {
           checkOutput(step, report);
           compile('example', step.code);
         } else if (step.kind === 'explain') {
-          if (!step.model.trim() || step.points.length === 0) report('needs a model answer and at least one point');
+          if (!step.model.trim()) report('needs a model answer');
+          if (step.points.length < 2 || step.points.length > 4 || step.points.some((point) => !point.trim())) report('needs 2 to 4 points, none of them blank');
         }
       }
     }
