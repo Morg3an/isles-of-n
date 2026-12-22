@@ -20,7 +20,8 @@ test('a .css.ts style reaches the page, and the policy blocks nothing we need', 
     if (message.type() === 'error') errors.push(message.text());
   });
   await page.goto('/');
-  await expect(page.getByRole('main')).toHaveCSS('background-color', 'rgb(10, 42, 102)');
+  await expect(page.locator('[data-hover]')).toHaveCSS('background-image', 'linear-gradient(165deg, rgb(10, 42, 102), rgb(49, 120, 198))');
+  expect(await page.evaluate(async () => [...(await document.fonts.ready)].some((font) => font.status === 'loaded'))).toBe(true);
   expect(errors).toEqual([]);
 });
 

@@ -1,20 +1,17 @@
 import { style, styleVariants } from '@vanilla-extract/css';
-import { colours, glassPanel, player, sea as seaGradient } from '@/ui/tokens.css';
+import { colours } from '@/ui/tokens.css';
 
-export const sea = style({ padding: 24, background: seaGradient, color: colours.ink, fontFamily: 'system-ui, sans-serif' });
+export const stack = style({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 });
 
-export const heading = style({ margin: '0 0 16px', color: player.heading });
+export const preset = style({ padding: 16, borderRadius: 20 });
 
-export const panel = style({
-  padding: 20,
-  borderRadius: player.corners,
-  background: glassPanel,
-  backdropFilter: `blur(${player.blur})`,
-});
+export const row = style({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 });
 
-export const code = style({ padding: 16, overflowX: 'auto', background: colours.codeBackground });
+export const options = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12 });
 
-export const button = style({ padding: '12px 20px', background: colours.sun, color: colours.sunInk });
+export const field = style({ display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 });
+
+export const code = style({ margin: 0, padding: 16, borderRadius: 14, overflowX: 'auto', background: colours.codeBackground });
 
 const { soft, ok, bad, keyword, type, number, string, comment } = colours;
 export const text = styleVariants({ soft, ok, bad, keyword, type, number, string, comment }, (color) => ({ color }));

@@ -58,6 +58,12 @@ test.each([
   ["document.body.setHTMLUnsafe('');", 'no-restricted-syntax'],
   ["document.createRange().createContextualFragment('');", 'no-restricted-syntax'],
   ["export const x = <iframe title='x' srcDoc='' />;", 'no-restricted-syntax'],
+  ['export const x = <p>Hello</p>;', 'react/jsx-no-literals'],
+  ["export const x = <p>{'Hello'}</p>;", 'react/jsx-no-literals'],
+  ["export const x = (open: boolean) => <p>{open ? 'Yes' : 'No'}</p>;", 'no-restricted-syntax'],
+  ["export const x = (open: boolean) => <p>{open && 'Yes'}</p>;", 'no-restricted-syntax'],
+  ["export const x = <button aria-label='Close' />;", 'no-restricted-syntax'],
+  ["export const x = (open: boolean) => <button aria-label={open ? `Close` : ''} />;", 'no-restricted-syntax'],
   ["eval('1');", 'no-eval'],
   ["setTimeout('1', 1);", 'no-implied-eval'],
   ["export const f = new Function('1');", 'no-new-func'],
@@ -65,6 +71,14 @@ test.each([
   ['// eslint-disable-next-line\nexport const x: any = 1;', '@typescript-eslint/no-explicit-any'],
 ])('%s is refused', async (code, rule) => {
   expect(await rulesBroken('src/ui/sample.tsx', code)).toContain(rule);
+});
+
+test.each([
+  "export const x = <svg><image aria-label='' /></svg>;",
+  "import { messages } from '../../messages/en'; export const x = <p title={messages['site'].name} />;",
+  "export const x = (open: boolean) => <p>{open && <b className='big' />}</p>;",
+])('%s is allowed: it holds no text', async (code) => {
+  expect(await rulesBroken('src/ui/sample.tsx', code)).toEqual([]);
 });
 
 test.each(['src/ui/old.js', 'src/ui/old.jsx', 'old.mjs', 'old.cjs'])('%s is refused: source is TypeScript', async (file) => {
