@@ -1,6 +1,6 @@
 # 007: Reading code for Genny
 
-**Status:** review
+**Status:** done
 **Depends on:** 004, 006
 **Read first:** `docs/architecture.md` (running and reading), `docs/genny.md` (what she reacts to)
 

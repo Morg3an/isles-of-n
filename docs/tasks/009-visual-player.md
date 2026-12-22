@@ -1,6 +1,6 @@
 # 009: The Learn step and the search visual
 
-**Status:** review
+**Status:** done
 **Depends on:** 003, 005
 **Read first:** `docs/learning-design.md` (Learn, Predict), `docs/content-guide.md`
 

@@ -1,6 +1,6 @@
 # 008: Saving, export and import
 
-**Status:** review
+**Status:** done
 **Depends on:** 003
 **Read first:** `docs/architecture.md` (saved data), `docs/security.md` (importing a save)
 
