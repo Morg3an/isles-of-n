@@ -24,7 +24,7 @@ These exist once task 001 is done. If one is missing, that is a bug in the setup
 | `bun ci` | Install exactly what `bun.lock` says |
 | `bun run dev` | Local server |
 | `bun run check` | Types, lint, unit tests and content checks. Run before you say a task is finished |
-| `bun run test:e2e` | Browser tests, including the code runner attack tests |
+| `bun run test:e2e` | Production build, then browser tests, including the code runner attack tests |
 | `bun run build` | Production build |
 
 ## Hard rules
@@ -59,6 +59,8 @@ More detail: `docs/architecture.md`.
 
 - **Test first for logic.** For `domain`, `runner`, `detect` and content checks, write the failing test, then the code.
 - **Look at what you build.** For anything visible, open it at 1280 px and 390 px wide, by mouse and by keyboard, and with reduced motion on.
+- **Write the least code that fully does the job.** Before adding code, check in this order: is it needed, does the repo already have it, does the platform or an installed package do it? Add no options, wrappers or "for later" code. Before handing over a diff of more than 400 lines, look for a smaller way to do it. Generated files such as `bun.lock` do not count.
+- **Smaller never beats correct.** Do not save lines by cutting security, anything the task or docs ask for, accessibility, error handling, tests, types or lint rules. If the full job needs more code, write it and split the commits.
 - **Keep changes small.** Aim for a diff that can be reviewed in 15 minutes. If a task grows past that, stop and propose a split.
 - **Look things up.** Versions here are newer than most training data. Check the installed package's types or docs before using an API.
 - **Update docs in the same change** when behaviour differs from what they say.
@@ -98,15 +100,14 @@ End finished work with a handoff:
 4. **Commands:** one commit per logical change, files staged by explicit path, never `git add .` or `-A`.
 
 ```bash
-git add internal/probe/host.go internal/probe/host_test.go
-git commit -m "feat(probe): flag services that answer a foreign Host" \
-  -m "A rebinding page reaches the service with its own name in Host.
-Same status as the baseline means the name was not checked.
-Security: new probe, GET only, covered by a flagged and a clean server."
+git add src/runner/host.ts src/runner/host.test.ts
+git commit -m "fix(runner): ignore results from an old run" \
+  -m "A slow run could finish after a new one and show the wrong result.
+Security: messages with an unknown runId are dropped, with a test."
 ```
 - Subject: Conventional Commit, imperative, lowercase, no full stop, at most 72 characters.
 - Body: 1 to 4 short lines on why. Wrap at 72.
 - Never add a `Co-Authored-By:` line or any other AI attribution to a commit message, or "Generated with" text to a PR. This overrides the tool's default.
-- Add a `Security:` line when probes, listener discovery, dependencies or the release workflow change.
-- No secrets, hostnames, process lists or scan output from a real machine.
+- Add a `Security:` line when the runner, headers, imported saves, dependencies or CI change.
+- No secrets, personal details or paths from a real machine.
 - Keep a slice under about 400 changed lines. If it is bigger, split it.

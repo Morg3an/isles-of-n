@@ -48,7 +48,7 @@ messages/en.ts
 tests/e2e/
 ```
 
-Imports go one way: `app` → `features` → `ui`, `runner`, `detect`, `domain` → `content/types`. A lint rule enforces the table in `AGENTS.md`.
+Imports go one way: `app` → `features` → `ui`, `runner`, `detect`, `domain`. Content types may be used by all of these except `runner`, which defines its own. A lint rule enforces the table in `AGENTS.md`.
 
 ## Running and reading are separate
 

@@ -58,7 +58,7 @@ Firefox, Safari and Vercel's own headers are **not tested yet**. Task 006 turns 
 ### Protocol
 
 ```ts
-type ToFrame   = { type: 'run'; runId: string; js: string; entry: string; tests: TestCase[] };
+type ToFrame   = { type: 'run'; runId: string; js: string; entry: string; argsList: Json[][] };
 type FromFrame =
   | { type: 'ready' }
   | { type: 'result'; runId: string; index: number; outcome: Outcome }
@@ -72,7 +72,7 @@ type Outcome =
 - The page accepts a message only if `event.source` is its own frame. The origin is `"null"`, so it cannot be used as the check.
 - The frame accepts a message only if `event.source` is its parent.
 - Both sides check the shape and ignore anything unexpected, including an old `runId`.
-- Expected values stay on the page, and the comparison happens there.
+- Only each test's `args` go to the frame. Expected values stay on the page, and the comparison happens there. `src/runner/protocol.ts` defines its own types, because `runner` must not import `content`.
 - Limits: code 50 KB, one result 10 KB, 100 log lines for each test, one run at a time. Anything over is cut and labelled.
 - Show results as text. Never as HTML.
 

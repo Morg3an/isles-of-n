@@ -42,10 +42,11 @@ An empty but complete project: every command in `AGENTS.md` works, and CI runs t
 4. `tests/e2e/setup.spec.ts` compares the whole production CSP, on `/` and on a missing page.
 5. Listed the files git would track: none end in `.js` or `.css`, and there is no `package-lock.json`. `_reference/` is ignored.
 
-**Not tested.** CI has never run, because there is no GitHub repo yet. Node 22 is used only in CI; this was run on Node 24. Only Chromium was used.
+**After an audit.** Lint now also refuses `eval`, more ways of writing HTML, `.js` files, and comments that switch rules off. `test:e2e` builds first, so it cannot pass on an old build. CI runs on pushes to `main` and on pull requests.
+
+**Not tested.** The agent has not seen a CI run. Node 22 is used only in CI; this was run on Node 24. Only Chromium was used.
 
 ## Found along the way
 
 - `bun audit --prod` lists three moderate findings in `css-what`, which `@vanilla-extract/css` brings in. They are below the `high` level that fails the build.
 - `domain` must not use the DOM, but the store in `architecture.md` lives in `domain` and needs `localStorage`. Lint covers imports only. Settle this in task 008.
-- The Git section of `AGENTS.md` has examples from another project, such as `internal/probe`.
