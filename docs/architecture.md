@@ -16,7 +16,7 @@ Versions were current on 22 December 2026. "Proven" means it worked in a small t
 | Code editor | CodeMirror 6 | Lighter than Monaco and usable on phones |
 | Stripping types | Sucrase | Fast, but does not check types |
 | Reading code | Lezer (`@lezer/javascript`), loaded on demand | In `src/detect/`. CodeMirror uses it too |
-| Checking untrusted data | Zod 4 | Imported saves |
+| Checking untrusted data | Zod 4, `zod/mini` only | Saves. The full `zod` is three times the size and tries `new Function`, which our CSP blocks |
 | Unit tests | Vitest | |
 | Browser tests | Playwright | |
 | Icons | Material Symbols Rounded, as inline SVG | Only the ones we use |
@@ -90,16 +90,19 @@ interface SaveV1 {
   reviews: Record<string, { stage: 0 | 1 | 2 | 3 | 4; dueOn: string }>;
   drafts: Record<string, string>;                         // code and written answers
   daysPlayed: string[];                                   // local dates
-  settings: Settings;
+  settings: { look: Look; genny: 'on' | 'calm' | 'off' }; // Look is in domain/style.ts
 }
 ```
 
 - Every read and write is wrapped, because storage can be missing, full or blocked. The game must still play, with a notice that progress will not be kept.
 - Dates are the player's local date, never a UTC date cut from `toISOString()`.
 - A new version ships with a function that upgrades the old one, and a test using a real old save.
+- A new setting changes the save format, because unknown and missing keys are refused. It needs a new version once players have saves.
 - An unreadable save is copied to `isles-of-n-backup` before a new one is written.
 
-**Export** downloads `isles-of-n-save.json`. **Import** treats the file as hostile: see `security.md`. The player sees a summary of what will be replaced, and confirms.
+**Export** downloads `isles-of-n-save.json`. **Import** treats the file as hostile: see `security.md`. The player sees a summary of what will be replaced, and confirms. Both are on `/logbook`.
+
+Every screen uses `GameShell` from `features/save`, which applies the saved look and shows the notice when progress is not kept.
 
 ### Address
 

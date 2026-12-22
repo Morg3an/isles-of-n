@@ -1,4 +1,6 @@
 // Every interface string. Text with values in it is a function, never pieces joined in a component.
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 export const messages = {
   site: {
     name: 'Isles of N',
@@ -20,6 +22,37 @@ export const messages = {
     done: (step: string) => `${step}, done`,
   },
   dialog: { close: 'Close' },
+  player: { play: 'Play', pause: 'Pause', step: 'Step', back: 'Back', restart: 'Restart', code: 'The code' },
+  search: {
+    looking: (target: number) => `Looking for ${target}. Tap any number to search for that one.`,
+    choose: (n: number) => `Search for ${n}`,
+    look: (index: number, from: number, to: number, middle: number, what: string) => `Look ${index}, from ${from} to ${to}. The middle number is ${middle}. ${what}`,
+    small: 'That is too small, so ignore it and everything before it.',
+    big: 'That is too big, so ignore it and everything after it.',
+    found: (index: number) => `Found it at index ${index}.`,
+    missing: (target: number) => `No numbers are left to search, so ${target} is not here.`,
+    cost: (oneByOne: number, halving: number) =>
+      `Checking one by one from the start takes ${count(oneByOne, 'look', 'looks')}. Halving took ${halving}. With a million numbers, one by one could take a million looks, and halving at most 20.`,
+  },
+  save: {
+    title: 'Your progress',
+    summary: (steps: number, drafts: number, days: number) =>
+      `${count(steps, 'step', 'steps')} finished, ${count(drafts, 'answer', 'answers')} written, ${count(days, 'day', 'days')} played.`,
+    where: 'It is kept in this browser only. To move it to another device, download it here and open the file there.',
+    export: 'Download my progress',
+    import: 'Open a progress file',
+    tooBig: 'That file is over 1 MB, so it is not from this game. Nothing has changed.',
+    unreadable: 'That file is damaged, or not from this game. Nothing has changed. Try downloading it again.',
+    ask: 'Replace your progress?',
+    now: (summary: string) => `Now: ${summary}`,
+    file: (summary: string, savedAt: Date) => `In the file: ${summary} Saved on ${savedAt.toLocaleDateString('en-GB', { dateStyle: 'long' })}.`,
+    warning: 'The file replaces your progress and your settings. To keep what you have now, download it first.',
+    replace: 'Replace my progress',
+    keep: 'Keep what I have',
+    replaced: 'Your progress has been replaced.',
+    failed: 'This browser could not store the file. Nothing has changed.',
+    notKept: 'This browser is not storing your progress. You can keep playing, but new progress will be gone when you close this page.',
+  },
   // Every line is different, and a test checks it. She jokes about the code and herself, never about the player.
   genny: {
     button: 'Genny, your guide. Press for help.',

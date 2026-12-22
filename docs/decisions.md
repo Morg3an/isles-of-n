@@ -44,6 +44,9 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 36 | 2026-12-22 | Results carry the test's log lines | The protocol had a limit for logs but no place for them | P |
 | 37 | 2026-12-22 | Lezer reads player code, not the TypeScript parser. Changes part of 20 | 47 KB compressed, against about 1 MB, and made for half-typed code | M |
 | 38 | 2026-12-22 | Genny is thoughtful, not worried, about a loop in a loop | Nested loops are often right | M |
+| 39 | 2026-12-22 | Zod's `mini` build checks saves, and the full one is not used | 8 KB compressed, against 26 KB, and it never tries `new Function` | M |
+| 40 | 2026-12-22 | Version 1 of the save holds only the settings that exist today: the look, and Genny on, calm or off | Nothing is stored before something uses it | M |
+| 41 | 2026-12-22 | Export and import are on `/logbook` | It is where players look at their progress | M |
 
 ## Open questions
 
