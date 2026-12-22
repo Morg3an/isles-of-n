@@ -14,7 +14,8 @@ async function open(page: Page) {
 
 const body = (page: Page) => page.locator('[data-pose]');
 const genny = (page: Page) => page.getByRole('button', { name: /^Genny/ });
-const speech = (page: Page) => page.getByRole('status');
+// Only inside the page: the development server's "Compiling" badge is a status too.
+const speech = (page: Page) => page.getByRole('main').getByRole('status');
 
 async function sulk(page: Page) {
   for (let i = 0; i < 7; i++) await genny(page).click();
