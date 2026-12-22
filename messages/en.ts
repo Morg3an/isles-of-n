@@ -51,6 +51,7 @@ export const messages = {
     keep: 'Keep what I have',
     replaced: 'Your progress has been replaced.',
     failed: 'This browser could not store the file. Nothing has changed.',
+    damaged: 'Your saved progress is damaged, so the game could not read it. The damaged save is still in this browser. If you have downloaded your progress before, open that file in the logbook.',
     notKept: 'This browser is not storing your progress. You can keep playing, but new progress will be gone when you close this page.',
   },
   // Every line is different, and a test checks it. She jokes about the code and herself, never about the player.

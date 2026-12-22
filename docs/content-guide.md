@@ -47,7 +47,7 @@ export type Step =
 export interface Lesson { id: string; title: string; minutes: number; steps: readonly Step[]; review: Review }
 ```
 
-`content/types.ts` also holds `VisualId`, `Trace`, `Link` and `Island`.
+`content/types.ts` also holds `VisualId`, `Link` and `Island`.
 
 A lesson's file is named after its id, and its island must list it. Otherwise the check fails, because a lesson nobody lists is a lesson nobody checks.
 
@@ -64,7 +64,7 @@ Ids are permanent once released. Use lower case with hyphens.
 3. Morgan plays it and edits it.
 4. Morgan sets `status: 'reviewed'` and the date.
 
-Drafts appear in development with a "Draft" label. The production build leaves them out. Pages must read `content/published.ts` in a server component: a client component would carry every draft in its script. If a reviewed lesson's content changes later, it goes back to `draft`.
+Drafts appear in development with a "Draft" label. The production build leaves them out. Pages must read `content/published.ts` in a server component: a client component would carry every draft in its script. The one exception is `/logbook`, which takes only the step ids of every lesson, so that importing a save keeps progress in a lesson that is back in draft. If a reviewed lesson's content changes later, it goes back to `draft`.
 
 Lessons from outside contributors follow the same four steps, whether or not AI helped write them. Read their code before running it: see `security.md`.
 

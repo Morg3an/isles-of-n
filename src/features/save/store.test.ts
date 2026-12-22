@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { EMPTY_SAVE, finishStep, readSave } from '@/domain/save';
 
-const [KEY, BACKUP] = ['isles-of-n', 'isles-of-n-backup'];
+const [KEY, BACKUP, DAMAGED] = ['isles-of-n', 'isles-of-n-backup', 'isles-of-n-damaged'];
 const [ONE, TWO] = ['a/b/one', 'a/b/two'];
 const finish = (step: string) => (save: typeof EMPTY_SAVE) => finishStep(save, step, new Date());
 
@@ -47,7 +47,7 @@ test('keeps what another tab saved in the meantime', async () => {
 test('with storage blocked, the game plays on and says so', async () => {
   vi.stubGlobal('localStorage', undefined);
   const { current, updateSave, replaceSave } = await open();
-  expect(current()).toEqual({ save: EMPTY_SAVE, kept: false });
+  expect(current()).toEqual({ save: EMPTY_SAVE, kept: false, damaged: false });
   updateSave(finish(ONE));
   updateSave(finish(TWO));
   expect(Object.keys(current().save.steps).sort()).toEqual([ONE, TWO]);
@@ -65,18 +65,32 @@ test('with storage full, nothing is lost, and saving works again once there is r
   expect(Object.keys(saved()?.steps ?? {}).sort()).toEqual([ONE, TWO]);
 });
 
-test('an unreadable save is copied before a new one is written', async () => {
+test('an unreadable save is reported, and its copy outlives both playing on and an import', async () => {
   stored.set(KEY, '{"version":1,');
-  const { updateSave } = await open();
-  expect(stored.has(BACKUP)).toBe(false);
+  const { current, updateSave, replaceSave } = await open();
+  expect(current()).toEqual({ save: EMPTY_SAVE, kept: true, damaged: true });
+  expect(stored.has(DAMAGED)).toBe(false);
   updateSave(finish(ONE));
-  expect(stored.get(BACKUP)).toBe('{"version":1,');
-  expect(saved()).toBeDefined();
+  expect(stored.get(DAMAGED)).toBe('{"version":1,');
+  expect(current().damaged).toBe(true);
+  const before = stored.get(KEY);
+  expect(replaceSave(finish(TWO)(EMPTY_SAVE))).toBe(true);
+  expect(current().damaged).toBe(false);
+  expect(stored.get(DAMAGED)).toBe('{"version":1,');
+  expect(stored.get(BACKUP)).toBe(before);
+});
+
+test('importing straight over an unreadable save copies it too', async () => {
+  stored.set(KEY, 'broken');
+  const { replaceSave } = await open();
+  expect(replaceSave(EMPTY_SAVE)).toBe(true);
+  expect(stored.get(DAMAGED)).toBe('broken');
+  expect(stored.has(BACKUP)).toBe(false);
 });
 
 test('an unreadable save that cannot be copied is left alone', async () => {
   stored.set(KEY, 'broken');
-  full = [BACKUP];
+  full = [DAMAGED];
   const { current, updateSave } = await open();
   updateSave(finish(ONE));
   expect(stored.get(KEY)).toBe('broken');

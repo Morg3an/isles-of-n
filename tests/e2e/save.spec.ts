@@ -5,7 +5,8 @@ const SAVE = {
   version: 1,
   updatedAt: '2026-12-22T09:30:00.000Z',
   xp: 0,
-  steps: {},
+  // The sample lesson is always a draft, so this also shows that progress in a hidden lesson is kept.
+  steps: { 'lighthouse-point/sample/learn': { doneAt: '2026-12-22T09:00:00.000Z' }, 'no/such/step': { doneAt: '2026-12-22T09:00:00.000Z' } },
   reviews: {},
   drafts: {},
   daysPlayed: ['2026-12-21', '2026-12-22'],
@@ -35,12 +36,12 @@ test('a save moves between browsers as a file, by keyboard, and survives a reloa
   await expect(page.getByText(/^0 steps .* 0 days played/)).toBeVisible();
   await pick(page, JSON.stringify(SAVE));
   const dialog = page.getByRole('dialog', { name: 'Replace your progress?' });
-  await expect(dialog).toContainText('In the file: 0 steps finished, 0 answers written, 2 days played. Saved on 22 December 2026.');
+  await expect(dialog).toContainText('In the file: 1 step finished, 0 answers written, 2 days played. Saved on 22 December 2026.');
   expect(await stored(page)).toBeNull();
   await dialog.getByRole('button', { name: 'Replace my progress' }).press('Enter');
   await expect(page.getByText('Your progress has been replaced.')).toBeVisible();
   await page.reload();
-  await expect(page.getByText(/^0 steps .* 2 days played/)).toBeVisible();
+  await expect(page.getByText(/^1 step .* 2 days played/)).toBeVisible();
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download my progress' }).press('Enter');
@@ -81,6 +82,18 @@ for (const [name, text, message] of [
     expect(await stored(page)).toBeNull();
   });
 }
+
+test('a damaged save is reported until a good file replaces it', async ({ page }) => {
+  await page.goto('/logbook');
+  await page.evaluate(() => localStorage.setItem('isles-of-n', 'broken'));
+  await page.reload();
+  const notice = page.getByText('Your saved progress is damaged');
+  await expect(notice).toBeVisible();
+  await pick(page, JSON.stringify(SAVE));
+  await page.getByRole('button', { name: 'Replace my progress' }).click();
+  await expect(notice).toBeHidden();
+  expect(await stored(page, 'isles-of-n-damaged')).toBe('broken');
+});
 
 test('with storage blocked, the page works and says progress will not be kept', async ({ page }) => {
   const errors: string[] = [];

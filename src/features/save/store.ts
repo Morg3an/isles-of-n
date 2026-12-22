@@ -6,23 +6,28 @@ import { EMPTY_SAVE, keepKnown, MAX_SAVE_BYTES, readSave, type SaveV1 } from '@/
 // The only file that touches localStorage. It can be missing, full or blocked, so every use is wrapped.
 const KEY = 'isles-of-n';
 const BACKUP = 'isles-of-n-backup';
+// Apart from the backup, so an import cannot replace the only copy of a damaged save.
+const DAMAGED = 'isles-of-n-damaged';
 
 interface State {
   save: SaveV1;
   /** False when the browser is not storing progress. The game goes on from memory. */
   kept: boolean;
+  /** True once a stored save could not be read, until a file replaces it or the page closes. */
+  damaged: boolean;
 }
 
-const FIRST: State = { save: EMPTY_SAVE, kept: true };
+const FIRST: State = { save: EMPTY_SAVE, kept: true, damaged: false };
 let state: State | undefined;
 const listeners = new Set<() => void>();
 
 function load(): State {
   try {
     const text = localStorage.getItem(KEY);
-    return { save: (text !== null && readSave(text)) || EMPTY_SAVE, kept: true };
+    const save = text === null ? EMPTY_SAVE : readSave(text);
+    return { save: save ?? EMPTY_SAVE, kept: true, damaged: !save || (state?.damaged ?? false) };
   } catch {
-    return { save: state?.save ?? EMPTY_SAVE, kept: false };
+    return { ...(state ?? FIRST), kept: false };
   }
 }
 
@@ -42,29 +47,29 @@ export const current = () => (state ??= load());
 
 export function updateSave(change: (save: SaveV1) => SaveV1) {
   // Another tab may have saved since. What is only in memory must not be replaced by what is stored.
-  const { save: before } = current().kept ? load() : current();
+  const { save: before, damaged } = current().kept ? load() : current();
   const save = { ...change(before), updatedAt: new Date().toISOString() };
   let kept = true;
   try {
     const old = localStorage.getItem(KEY);
-    if (old !== null && !readSave(old)) localStorage.setItem(BACKUP, old);
+    if (old !== null && !readSave(old)) localStorage.setItem(DAMAGED, old);
     write(save);
   } catch {
     kept = false;
   }
-  show({ save, kept });
+  show({ save, kept, damaged });
 }
 
 /** Replaces everything, after copying what was there. False if that failed: then nothing has changed. */
 export function replaceSave(save: SaveV1): boolean {
   try {
     const old = localStorage.getItem(KEY);
-    if (old !== null) localStorage.setItem(BACKUP, old);
+    if (old !== null) localStorage.setItem(readSave(old) ? BACKUP : DAMAGED, old);
     write(save);
   } catch {
     return false;
   }
-  show({ save, kept: true });
+  show({ save, kept: true, damaged: false });
   return true;
 }
 

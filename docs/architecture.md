@@ -98,11 +98,11 @@ interface SaveV1 {
 - Dates are the player's local date, never a UTC date cut from `toISOString()`.
 - A new version ships with a function that upgrades the old one, and a test using a real old save.
 - A new setting changes the save format, because unknown and missing keys are refused. It needs a new version once players have saves.
-- An unreadable save is copied to `isles-of-n-backup` before a new one is written.
+- An unreadable save is copied to `isles-of-n-damaged` before a new one is written, and a notice says so. An import copies the save it replaces to `isles-of-n-backup`.
 
 **Export** downloads `isles-of-n-save.json`. **Import** treats the file as hostile: see `security.md`. The player sees a summary of what will be replaced, and confirms. Both are on `/logbook`.
 
-Every screen uses `GameShell` from `features/save`, which applies the saved look and shows the notice when progress is not kept.
+Every screen uses `GameShell` from `features/save`, which applies the saved look and shows the notices when progress is damaged or not kept.
 
 ### Address
 
