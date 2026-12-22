@@ -133,11 +133,8 @@ test('Explain says when the answer is as long as it can be', async ({ page }) =>
 test('finishing a step in another tab does not move the player off it', async ({ page, context }) => {
   await open(page);
   const other = await context.newPage();
-  await other.goto('/island/lighthouse-point/sample');
-  await expect(async () => {
-    await button(other, 'Step').click();
-    await expect(tab(other, 'Learn, done')).toBeVisible({ timeout: 100 });
-  }).toPass();
+  await open(other);
+  for (let i = 0; i < 3; i++) await button(other, 'Step').click();
   await expect(tab(page, 'Learn, done')).toHaveAttribute('aria-current', 'step');
 });
 
