@@ -157,6 +157,8 @@ test('her menu works by keyboard and has no axe problems', async ({ page }) => {
   await expect(speech(page)).toHaveText('Look at the middle one first.');
   await expect(genny(page)).toBeFocused();
 
+  // On a fast computer this would be the third poke in a row, and she would say that it tickles.
+  await page.clock.runFor(1700);
   // A click on her words is not leaving. Leaving closes the menu, and she listens again.
   await page.keyboard.press('Enter');
   await page.getByText('Coucou! Need something?').click({ force: true });
