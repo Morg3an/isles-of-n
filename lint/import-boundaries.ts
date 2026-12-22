@@ -7,8 +7,8 @@ const REACT = /^(react|react-dom|next)(\/|$)/;
 const FORBIDDEN: Record<string, readonly string[]> = {
   features: ['app'],
   ui: ['app', 'features'],
-  runner: ['app', 'features', 'detect', 'content', 'react'],
-  detect: ['app', 'features', 'runner', 'react'],
+  runner: ['app', 'features', 'ui', 'detect', 'content', 'react'],
+  detect: ['app', 'features', 'ui', 'runner', 'react'],
   domain: ['app', 'features', 'ui', 'runner', 'detect', 'react'],
 };
 
@@ -43,8 +43,11 @@ function problem(root: string, file: string, specifier: string): string | undefi
 /** The string being imported, or undefined for `export const x` and computed imports. */
 function specifierOf(node: object): string | undefined {
   const source: unknown = 'source' in node ? node.source : undefined;
-  if (typeof source !== 'object' || source === null || !('value' in source)) return undefined;
-  return typeof source.value === 'string' ? source.value : undefined;
+  if (typeof source !== 'object' || source === null) return undefined;
+  if ('value' in source && typeof source.value === 'string') return source.value;
+  // import(`../runner/host`): backticks with nothing to fill in are a plain string.
+  const { quasis } = source as Partial<Extract<Rule.Node, { type: 'TemplateLiteral' }>>;
+  return quasis?.length === 1 ? (quasis[0]?.value.cooked ?? undefined) : undefined;
 }
 
 export const importBoundaries: Rule.RuleModule = {

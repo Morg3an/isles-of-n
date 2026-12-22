@@ -18,6 +18,9 @@ test.each([
   ['src/runner/host.ts', "import '../../content/types';"],
   ['src/runner/host.ts', "import '@/detect/detect';"],
   ['src/detect/worker.ts', "void import('../runner/host');"],
+  ['src/detect/worker.ts', 'void import(`../runner/host`);'],
+  ['src/detect/worker.ts', "import '@/ui/button';"],
+  ['src/runner/host.ts', "import '@/ui/button';"],
   ['src/runner/host.ts', "export type T = import('react').ReactNode;"],
   ['src/domain/xp.ts', "export * from '@/ui/button';"],
   ['src/ui/button.tsx', "import '@/features/map';"],
@@ -46,6 +49,19 @@ test.each([
   ['export const f = (x?: string) => x!;', '@typescript-eslint/no-non-null-assertion'],
   ["document.body.innerHTML = '';", 'no-restricted-syntax'],
   ["export const x = <p dangerouslySetInnerHTML={{ __html: '' }} />;", 'no-restricted-syntax'],
+  ["document.body['innerHTML'] = '';", 'no-restricted-syntax'],
+  ["export const x = { 'dangerouslySetInnerHTML': { __html: '' } };", 'no-restricted-syntax'],
+  ["document.write('');", 'no-restricted-syntax'],
+  ["document.writeln('');", 'no-restricted-syntax'],
+  ["eval('1');", 'no-eval'],
+  ["setTimeout('1', 1);", 'no-implied-eval'],
+  ["export const f = new Function('1');", 'no-new-func'],
+  // Comments cannot switch a rule off.
+  ['// eslint-disable-next-line\nexport const x: any = 1;', '@typescript-eslint/no-explicit-any'],
 ])('%s is refused', async (code, rule) => {
   expect(await rulesBroken('src/ui/sample.tsx', code)).toContain(rule);
+});
+
+test.each(['src/ui/old.js', 'src/ui/old.jsx', 'old.mjs', 'old.cjs'])('%s is refused: source is TypeScript', async (file) => {
+  expect(await rulesBroken(file, '')).toContain('no-restricted-syntax');
 });
