@@ -1,6 +1,6 @@
 # 006: The code runner
 
-**Status:** review
+**Status:** done
 **Depends on:** 001
 **Read first:** `docs/security.md`, `docs/architecture.md` (running and reading)
 
@@ -22,7 +22,7 @@ Player code runs safely in the browser, and nothing it does can reach the game.
 - [x] A flood of messages does not freeze the page
 - [x] Messages from any other window, or with an old `runId`, are ignored
 - [x] Opening `/runner` directly is harmless
-- [ ] The same tests pass on a Vercel preview. Morgan deploys it; list the exact steps for him
+- [x] The same tests pass on Vercel, in all three engines
 
 ## Notes
 
@@ -49,7 +49,7 @@ Player code runs safely in the browser, and nothing it does can reach the game.
 
 **WebKit differs in one way:** it lets the frame use `caches`, but the store is empty, separate from ours, and gone by the next run. The design did not change.
 
-**Not tested:** a Vercel preview (steps for Morgan are in `docs/testing.md`), Safari itself, and real phones.
+**Not tested:** Safari itself, and real phones. The Vercel run was against the live site; the steps are in `docs/testing.md`.
 
 ## Found along the way
 

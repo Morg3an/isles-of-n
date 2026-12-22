@@ -1,6 +1,6 @@
 # 005: Content types and checks
 
-**Status:** review
+**Status:** done
 **Depends on:** 001
 **Read first:** `docs/content-guide.md`, `docs/learning-design.md`
 
