@@ -1,0 +1,30 @@
+import { style } from '@vanilla-extract/css';
+import { colours } from '@/ui/tokens.css';
+
+export const columns = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  alignItems: 'start',
+  gap: 16,
+  '@media': { '(min-width: 1100px)': { gridTemplateColumns: 'minmax(0, 1fr) 470px' } },
+});
+
+export const stack = style({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 });
+
+export const row = style({ display: 'flex', flexWrap: 'wrap', gap: 10 });
+
+// Room for the longest sentence, so the buttons under it stay where the player's finger is.
+export const sentence = style({ minHeight: '2lh', fontSize: 18, '@media': { '(max-width: 799px)': { minHeight: '4lh' } } });
+
+export const code = style({ margin: 0, padding: '12px 0', borderRadius: 14, overflowX: 'auto', background: colours.codeBackground, fontSize: 15 });
+
+export const line = style({
+  display: 'block',
+  minWidth: 'max-content',
+  // An empty line keeps its height.
+  minHeight: '1lh',
+  padding: '0 14px',
+  borderLeft: '4px solid transparent',
+  // Solid yellow with its own dark text: the contrast guard does not check a tint.
+  selectors: { '&[aria-current]': { borderColor: colours.sunEdge, background: colours.sun, color: colours.sunInk } },
+});
