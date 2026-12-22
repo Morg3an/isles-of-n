@@ -15,3 +15,8 @@ export const code = style({ margin: 0, padding: 16, borderRadius: 14, overflowX:
 
 const { soft, ok, bad, keyword, type, number, string, comment } = colours;
 export const text = styleVariants({ soft, ok, bad, keyword, type, number, string, comment }, (color) => ({ color }));
+
+// Genny needs this much room above a panel.
+export const moods = style({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 90, paddingTop: 74 });
+
+export const faces = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 16, margin: 0, padding: 0, listStyle: 'none', textAlign: 'center' });

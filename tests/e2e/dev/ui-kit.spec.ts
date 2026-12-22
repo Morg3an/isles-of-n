@@ -113,12 +113,12 @@ for (const hover of HOVERS) {
     await expect(neighbour).toHaveCSS('transform', 'none');
     await expect(neighbour).toHaveCSS('filter', 'none');
 
-    await page.getByLabel('Calm').check();
+    await page.getByRole('checkbox', { name: 'Calm' }).check();
     await button.hover();
     await expect(button).toHaveCSS('transform', 'none');
     await expect(button).toHaveCSS('transition-property', 'none');
 
-    await page.getByLabel('Calm').uncheck();
+    await page.getByRole('checkbox', { name: 'Calm' }).uncheck();
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await button.hover();
     await expect(button).toHaveCSS('transform', 'none');

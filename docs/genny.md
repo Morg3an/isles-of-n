@@ -59,15 +59,28 @@ Rules:
 She pops up from behind the top edge of a panel (a "perch"). Any component can offer one with a `usePerch` hook.
 
 - She moves every 7 to 12 seconds when nothing is happening. About half the time only her eyes show. On wide screens she sometimes leans in from the right.
-- She never covers the text being read, a control, or the line being edited. If no perch has room, she sits in the bottom corner.
+- She never covers the text being read, a control, or the line being edited. If no perch has room, she sits in a bottom corner. If those are taken too, she stays out of sight until there is room, and her speech still shows.
 - In minigames she stays hidden unless she has something to say.
 - If a panel redraws, she keeps her place.
+
+She does not wander off while the keyboard focus is on her or in her menu.
+
+## Using her in a feature
+
+Import from `@/features/genny`:
+
+- `<Genny setting="on" />` goes once on a page, last inside its `World`.
+- `<Panel ref={usePerch()}>` lets her sit there. Leave about 90 px free above it.
+- `tellGenny('run:some-failed', 2)` sends an event. It does nothing when she is off.
+- `useGennyHint(text)` puts a hint in her menu and returns a function that makes her say it. Show the hint on the page too, because she can be off.
+
+`/dev/styles` shows all of it.
 
 ## Poking and sulking
 
 | Pokes, each within 1.6 s of the last | What happens |
 |---|---|
-| 1 or 2 | The help menu opens |
+| 1 or 2 | The help menu opens. It stays until the player chooses, presses Escape or clicks elsewhere |
 | 3 or 4 | Worried: "That tickles. Please stop." |
 | 5 or 6 | Angry |
 | 7 | She sulks |

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { guardStyle, lowestContrast } from '@/domain/contrast';
-import { DEFAULT_LOOK, HOVERS, PRESETS, type Look, type PlayerStyle } from '@/domain/style';
+import { DEFAULT_LOOK, GENNY_PALETTES, GENNY_SETTINGS, HOVERS, PRESETS, type Look, type PlayerStyle } from '@/domain/style';
+import { Genny, GennyFace, MOODS, tellGenny, useGennyHint, usePerch } from '@/features/genny';
 import { Dialog } from '@/ui/dialog';
 import { Button, Note, OptionButton, Panel, Steps } from '@/ui/kit';
 import { Shell } from '@/ui/shell';
@@ -19,10 +20,14 @@ const STEPS = ['Learn', 'Estimate', 'Predict', 'Order', 'Explain', 'Fix'].map((l
 
 const LONG = 'Collections.binarySearchInsertionPoint(values)';
 
+const COLOURS = Object.keys(GENNY_PALETTES) as Look['genny'][];
+
 export function Gallery() {
   const [hover, setHover] = useState<Look['hover']>('lift');
   const [calm, setCalm] = useState(false);
-  const look = (style: PlayerStyle): Look => ({ style, genny: 'Compiler', hover, calm });
+  const [genny, setGenny] = useState<Look['genny']>('Compiler');
+  const [helper, setHelper] = useState<(typeof GENNY_SETTINGS)[number]>('on');
+  const look = (style: PlayerStyle): Look => ({ style, genny, hover, calm });
   return (
     <Shell look={look(DEFAULT_LOOK.style)}>
       <div className={css.stack}>
@@ -41,8 +46,25 @@ export function Gallery() {
               <input type="checkbox" checked={calm} onChange={(event) => setCalm(event.target.checked)} />
               Calm
             </label>
+            <label className={css.field}>
+              Genny
+              <select value={helper} onChange={(event) => setHelper(GENNY_SETTINGS.find((name) => name === event.target.value) ?? 'on')}>
+                {GENNY_SETTINGS.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
+            <label className={css.field}>
+              Her colours
+              <select value={genny} onChange={(event) => setGenny(COLOURS.find((name) => name === event.target.value) ?? 'Compiler')}>
+                {COLOURS.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </label>
           </div>
         </Panel>
+        <Moods />
         {Object.entries(LOOKS).map(([name, style]) => (
           <World key={name} look={look(style)} className={css.preset}>
             <Parts name={name} style={style} />
@@ -50,7 +72,42 @@ export function Gallery() {
         ))}
         <LongWords />
       </div>
+      <Genny setting={helper} />
     </Shell>
+  );
+}
+
+/** Genny's faces, and the ways to make her react. */
+function Moods() {
+  const [redraws, setRedraws] = useState(0);
+  const [hint, setHint] = useState(false);
+  const sayHint = useGennyHint('Look at the middle one first.');
+  const perch = usePerch(30);
+  return (
+    <section className={css.moods}>
+      <Panel key={redraws} ref={perch}>
+        <div className={css.stack}>
+          <div className={css.row}>
+            <Button onClick={() => tellGenny('run:all-passed')}>Tests pass</Button>
+            <Button onClick={() => tellGenny('run:some-failed', 2)}>Two fail</Button>
+            <Button onClick={() => tellGenny('detect:any')}>Type any</Button>
+            <Button onClick={() => setRedraws(redraws + 1)}>Redraw this panel</Button>
+            <Button onClick={() => { setHint(true); sayHint(); }}>Hint</Button>
+          </div>
+          {hint && <Note>Look at the middle one first.</Note>}
+        </div>
+      </Panel>
+      <Panel ref={usePerch(70)}>
+        <ul className={css.faces}>
+          {MOODS.map((mood) => (
+            <li key={mood}>
+              <GennyFace mood={mood} />
+              {mood}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </section>
   );
 }
 
