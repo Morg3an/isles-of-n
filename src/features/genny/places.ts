@@ -10,7 +10,7 @@ export interface Box {
 type Spot = { perch: string } | { side: boolean; left: number; bottom: number };
 
 /** How much of her shows above the edge she sits behind, as a part of her size. The styles use it too. */
-export const SHOWS = { up: 86 / 120, peek: 46 / 120, ears: 20 / 120, hidden: 0 } as const;
+export const SHOWS = { up: 86 / 120, peek: 46 / 120, ears: 20 / 120 } as const;
 
 const perches = new Map<string, { element: HTMLElement; at: number }>();
 
@@ -125,7 +125,7 @@ export function createStage(own: HTMLElement, genny: HTMLElement, bubble: HTMLEl
 
   const position = () => (spot && 'perch' in spot ? 'absolute' : 'fixed');
 
-  /** Beside her if nothing is covered, or else where at least the focused control is not. */
+  /** Beside her if nothing is covered, or else where at least the focused control is not. If that is everywhere, over the top bar. */
   function placeBubble() {
     const { offsetWidth: width, offsetHeight: height } = bubble;
     const at = (left: number, bottom: number): Box => ({ left, right: left + width, top: bottom - height, bottom });
@@ -139,7 +139,7 @@ export function createStage(own: HTMLElement, genny: HTMLElement, bubble: HTMLEl
         ].filter(inView)
       : [];
     const notOverFocus = [...beside, at(middle, innerHeight - 106), at(middle, height + 72)].filter((box) => !coversFocus(box, own));
-    const best = beside.find((box) => !covers(box, own)) ?? notOverFocus[0] ?? at(middle, height + 72);
+    const best = beside.find((box) => !covers(box, own)) ?? notOverFocus[0] ?? at(middle, height);
     put(bubble, best.left, best.top, beside.includes(best) ? position() : 'fixed');
   }
 

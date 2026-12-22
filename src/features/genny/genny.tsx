@@ -22,7 +22,8 @@ export function useGennyHint(hint: string) {
   useEffect(() => {
     pageHint = hint;
     return () => {
-      pageHint = undefined;
+      // Another part of the page may have set its own since.
+      if (pageHint === hint) pageHint = undefined;
     };
   }, [hint]);
   return () => brain?.hint(hint);
@@ -51,7 +52,7 @@ function Body({ calm }: { calm: boolean }) {
 
     const listening = new AbortController();
     const { signal } = listening;
-    for (const event of ['focusin', 'input', 'scrollend', 'resize']) addEventListener(event, place.check, { signal });
+    for (const event of ['focusin', 'scrollend', 'resize']) addEventListener(event, place.check, { signal });
     addEventListener(
       'keydown',
       ({ key }) => {
@@ -61,7 +62,10 @@ function Body({ calm }: { calm: boolean }) {
       },
       { signal },
     );
-    addEventListener('pointerdown', ({ target }) => mind.menuOpen() && !(target instanceof Node && root.contains(target)) && mind.hush(), { signal });
+    // An open menu makes her ignore events, so it must not stay behind when the player goes elsewhere.
+    for (const event of ['pointerdown', 'focusin']) {
+      addEventListener(event, ({ target }) => mind.menuOpen() && !(target instanceof Node && root.contains(target)) && mind.hush(), { signal });
+    }
     addEventListener(
       'pointermove',
       ({ clientX, clientY }) => {

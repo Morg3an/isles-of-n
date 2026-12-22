@@ -59,9 +59,11 @@ Rules:
 She pops up from behind the top edge of a panel (a "perch"). Any component can offer one with a `usePerch` hook.
 
 - She moves every 7 to 12 seconds when nothing is happening. About half the time only her eyes show. On wide screens she sometimes leans in from the right.
-- She never covers the text being read, a control, or the line being edited. If no perch has room, she sits in a bottom corner. If those are taken too, she stays out of sight until there is room, and her speech still shows.
+- She never covers the text being read, a control, or the line being edited. If no perch has room, she sits in a bottom corner. If those are taken too, she stays out of sight until there is room, and her speech still shows. When the focused control fills the screen, her speech goes over the top bar.
 - In minigames she stays hidden unless she has something to say.
 - If a panel redraws, she keeps her place.
+
+"Go and hide" sends her out of sight until her next move, or until she has something to say.
 
 She does not wander off while the keyboard focus is on her or in her menu.
 
@@ -80,7 +82,7 @@ Import from `@/features/genny`:
 
 | Pokes, each within 1.6 s of the last | What happens |
 |---|---|
-| 1 or 2 | The help menu opens. It stays until the player chooses, presses Escape or clicks elsewhere |
+| 1 or 2 | The help menu opens. It stays until the player chooses, presses Escape, or clicks or tabs elsewhere |
 | 3 or 4 | Worried: "That tickles. Please stop." |
 | 5 or 6 | Angry |
 | 7 | She sulks |

@@ -110,6 +110,18 @@ for (const width of [1280, 390]) {
       field.focus();
     });
     expect(await covered()).toBe('');
+
+    // An editor that fills the screen leaves her speech only the top bar, even when it is two lines long.
+    await page.locator('body > textarea').evaluate((el) => {
+      el.style.cssText = 'position:fixed;inset:72px 8px;width:auto;height:auto';
+    });
+    // Her second line about red tests is a long one.
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole('button', { name: 'Two fail' }).dispatchEvent('click');
+      await page.clock.runFor(2000);
+    }
+    expect((await speech(page).boundingBox())?.height).toBeGreaterThan(40);
+    expect(await covered()).toBe('');
   });
 }
 
@@ -143,4 +155,12 @@ test('her menu works by keyboard and has no axe problems', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(speech(page)).toHaveText('Look at the middle one first.');
   await expect(genny(page)).toBeFocused();
+
+  // Leaving the menu closes it, and she listens again.
+  await page.keyboard.press('Enter');
+  await expect(genny(page)).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Shift+Tab');
+  await expect(genny(page)).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Two fail' }).click();
+  await expect(speech(page)).toHaveText('2 still red. We’re close.');
 });
