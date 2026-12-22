@@ -88,7 +88,7 @@ Genny's colours are free, but her eyes and mouth stay dark on light, and she get
 
 ## Hover
 
-Five choices: Lift, Glow, Tilt, Squish, None. They apply only on devices with a real hover, never to disabled controls, and never move neighbouring items. Glow is a shadow, not movement, so Calm keeps it. The area that catches the mouse stays still while the button moves, or it would shake at its edges.
+Five choices: Lift, Glow, Tilt, Squish, None. They apply only on devices with a real hover, never to controls that are off (`disabled` or `aria-disabled`), and never move neighbouring items. Glow is a shadow, not movement, so Calm keeps it. The area that catches the mouse stays still while the button moves, or it would shake at its edges.
 
 Focus is always visible, whatever the choice. It has two rings that touch: yellow `sun` outside and dark `#2b2100` inside. Whatever is behind them, at least one has 3:1.
 

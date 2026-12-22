@@ -34,6 +34,10 @@ test('stepping by keyboard to the end finishes the step, and it is still finishe
   await expect(line(page)).toHaveText('    if (nums[mid] === target) return mid;');
   await expect(main(page)).toContainText('Checking one by one from the start takes 10 looks. Halving took 4.');
   await expect(button(page, 'Step')).toBeDisabled();
+  // Switched off, but the keyboard stays on it, and another press does nothing.
+  await button(page, 'Step').press('Enter');
+  await expect(button(page, 'Step')).toBeFocused();
+  await expect(main(page)).toContainText('Found it at index 9.');
   await button(page, 'Back').press('Enter');
   await expect(main(page)).toContainText('Look 3, from 56 to 91.');
   await page.goto('/logbook');
@@ -45,7 +49,9 @@ test('stepping by keyboard to the end finishes the step, and it is still finishe
 test('Play moves by itself, Pause stops it, and tapping a number searches for it', async ({ page }) => {
   await open(page);
   await button(page, 'Play').click();
-  await page.clock.runFor(2000);
+  await page.clock.runFor(5000);
+  await expect(main(page)).toContainText('Look 1');
+  await page.clock.runFor(1500);
   await expect(main(page)).toContainText('Look 2');
   await button(page, 'Pause').click();
   await page.clock.runFor(10_000);
@@ -56,7 +62,7 @@ test('Play moves by itself, Pause stops it, and tapping a number searches for it
   await expect(main(page)).toContainText('Found it at index 5.');
   await button(page, 'Search for 2').click();
   await expect(button(page, 'Search for 2')).toHaveAttribute('aria-pressed', 'true');
-  for (let i = 0; i < 3; i++) await page.clock.runFor(2000);
+  for (let i = 0; i < 3; i++) await page.clock.runFor(6500);
   await expect(main(page)).toContainText('Found it at index 0.');
   await expect(button(page, 'Play')).toBeVisible();
   await button(page, 'Play').click();

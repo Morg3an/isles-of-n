@@ -3,11 +3,14 @@ import { colours, glassPanel, player } from './tokens.css';
 
 const rounded = `calc(${player.corners} * 0.7)`;
 
+/** A button that must keep the keyboard's place uses `aria-disabled` instead of `disabled`. */
+const off = ':is(:disabled, [aria-disabled=true])';
+
 const speed = '220ms cubic-bezier(0.3, 1.5, 0.5, 1)';
 
 /** `back` undoes `transform` for the area that catches the mouse. If that moved too, the button would shake at its edges. */
 const move = (name: string, transform: string, back: string) => {
-  const hovered = `[data-hover=${name}]:not([data-calm]) &:hover:not(:disabled)`;
+  const hovered = `[data-hover=${name}]:not([data-calm]) &:hover:not(${off})`;
   return { [hovered]: { transform }, [`${hovered}::after`]: { transform: back } };
 };
 
@@ -20,7 +23,7 @@ export const hoverable = style({
   '::after': { content: '', position: 'absolute', inset: '-1px -1px -4px', transition: `transform ${speed}` },
   '@media': {
     '(hover: hover)': {
-      selectors: { '[data-hover=glow] &:hover:not(:disabled)': { filter: `drop-shadow(0 0 10px ${colours.soft})` } },
+      selectors: { [`[data-hover=glow] &:hover:not(${off})`]: { filter: `drop-shadow(0 0 10px ${colours.soft})` } },
     },
     '(hover: hover) and (prefers-reduced-motion: no-preference)': {
       selectors: {
@@ -58,7 +61,11 @@ const control = style([
     borderRadius: rounded,
     fontWeight: 600,
     cursor: 'pointer',
-    ':disabled': { opacity: 0.45, cursor: 'default' },
+    selectors: {
+      [`&${off}`]: { opacity: 0.45, cursor: 'default' },
+      // The focus ring fades with the button, and needs a contrast of 3:1.
+      [`&${off}:focus-visible`]: { opacity: 0.6 },
+    },
   },
 ]);
 

@@ -21,7 +21,8 @@ export interface Visual<Input, State> {
   Picture: (props: { input: Input; state: State; choose: (input: Input) => void }) => ReactNode;
 }
 
-const PACE = 1800;
+/** Milliseconds for each state: long enough to read about 20 words. */
+const PACE = 6000;
 
 /** `onEnd` is called each time the player reaches the last state. */
 export function Player<Input, State>({ visual, onEnd }: { visual: Visual<Input, State>; onEnd?: () => void }) {
@@ -59,11 +60,16 @@ export function Player<Input, State>({ visual, onEnd }: { visual: Visual<Input, 
     go(0, last);
   }
 
-  /** The player has taken over, so it must not move on by itself. */
-  const step = (to: number) => () => {
-    setPlaying(false);
-    go(to);
-  };
+  /** Not `disabled`: that would take the keyboard off the button at the first or last state. */
+  const step = (to: number, off: boolean) => ({
+    'aria-disabled': off,
+    onClick() {
+      if (off) return;
+      // The player has taken over, so it must not move on by itself.
+      setPlaying(false);
+      go(to);
+    },
+  });
 
   if (state === undefined) return null;
   const line = visual.line(input, state);
@@ -75,9 +81,9 @@ export function Player<Input, State>({ visual, onEnd }: { visual: Visual<Input, 
           <p role="status" className={css.sentence}>{visual.describe(input, state, at)}</p>
           <div className={css.row}>
             <Button kind="main" icon={playing ? undefined : 'play'} onClick={play}>{playing ? messages.player.pause : messages.player.play}</Button>
-            <Button disabled={at === end} onClick={step(at + 1)}>{messages.player.step}</Button>
-            <Button disabled={at === 0} onClick={step(at - 1)}>{messages.player.back}</Button>
-            <Button disabled={at === 0} onClick={step(0)}>{messages.player.restart}</Button>
+            <Button {...step(at + 1, at === end)}>{messages.player.step}</Button>
+            <Button {...step(at - 1, at === 0)}>{messages.player.back}</Button>
+            <Button {...step(0, at === 0)}>{messages.player.restart}</Button>
           </div>
           {at === end && <Note>{visual.cost(input, states)}</Note>}
         </div>
