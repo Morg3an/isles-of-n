@@ -29,7 +29,7 @@ These exist once task 001 is done. If one is missing, that is a bug in the setup
 
 ## Hard rules
 
-1. **Never change git history or remotes.** No `git add`, `commit`, `push`, `branch`, `switch`, `stash`, `reset`, `rebase` or `tag`, and no `gh` commands that write. Reading (`status`, `diff`, `log`) is fine. Finish by suggesting a commit message.
+1. **Never change git history or remotes.** No `git add`, `commit`, `push`, `branch`, `switch`, `checkout`, `restore`, `stash`, `reset`, `rebase` or `tag`, and no `gh` commands that write. Reading (`status`, `diff`, `log`, `show`, `blame`) is fine. Finish by suggesting a commit message.
 2. **All source is TypeScript.** No `.js`, `.jsx`, `.css` or `.scss` files. Styles go in `*.css.ts`. JSON is only for package and tool config that requires it.
 3. **No `any`, no `@ts-ignore`, no non-null `!`** in our source. Use `unknown` and narrow it. The game's villain is `any`; we do not hire him.
 4. **Player code runs only through `src/runner/`.** Never `eval`, `new Function` or a worker created on the game's own page. Read `docs/security.md` before touching anything near it.
@@ -91,7 +91,7 @@ Only Morgan moves a task from `review` to `done`.
 `docs/README.md` lists every doc and when to read it. `docs/decisions.md` records why things are the way they are. Check it before proposing to change one.
 
 ## Git: the user commits, never the agent
-You may read git state (`status`, `diff`, `log`, `show`, `blame`). You may **not** run anything that changes history, the index, the working tree or the remote: no `add`, `commit`, `push`, `tag`, `rebase`, `reset`, `restore`, `checkout`, `stash`, and no `gh pr create`. This holds even when the tests pass. If the user says "go ahead and commit", still hand over the commands: the guard hook blocks them for every agent on purpose.
+Hard rule 1 lists what you may not run. It holds even when the tests pass. If the user says "go ahead and commit", still hand over the commands.
 
 End finished work with a handoff:
 1. **Open questions**, if any.

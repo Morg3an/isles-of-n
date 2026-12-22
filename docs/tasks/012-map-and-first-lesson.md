@@ -21,7 +21,7 @@ One complete path through the game, ready for Morgan to play.
 - [ ] Progress is still there after a reload
 - [ ] The lesson passes `check:content` and stays a `draft`
 - [ ] The map works at 360 px and has a list version for screen readers
-- [ ] The performance limits in `architecture.md` are met, with the numbers reported
+- [ ] The performance limits in `architecture.md` are met, with the numbers reported. A browser test fails if a page sends more than 200 KB of compressed JavaScript before the editor loads
 
 ## Notes
 
