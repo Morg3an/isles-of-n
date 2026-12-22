@@ -7,6 +7,7 @@ Content is typed data in `content/en/`. A mistake in its shape fails the type ch
 ```
 content/
   types.ts
+  published.ts           what pages read: leaves drafts out of production
   en/
     islands.ts
     lighthouse-point/
@@ -39,12 +40,16 @@ export type Step =
   | (StepBase & { kind: 'estimate'; code: string; answer: Growth; why: Partial<Record<Growth, string>> })
   | (StepBase & { kind: 'predict'; mode: 'output'; code: string; options: readonly Option[] })
   | (StepBase & { kind: 'predict'; mode: 'trace'; visual: VisualId; input: Json; fields: readonly string[]; rounds: number })
-  | (StepBase & { kind: 'order'; prompt: string; lines: readonly string[]; alsoCorrect?: readonly (readonly number[])[]; extra?: readonly string[] })
+  | (StepBase & { kind: 'order'; prompt: string; lines: readonly string[]; entry: string; tests: readonly TestCase[]; alsoCorrect?: readonly (readonly number[])[]; extra?: readonly string[] })
   | (StepBase & { kind: 'explain'; question: string; model: string; points: readonly string[] })
   | (StepBase & { kind: 'fix' | 'build'; prompt: string; entry: string; starter: string; solution: string; tests: readonly TestCase[] });
 
 export interface Lesson { id: string; title: string; minutes: number; steps: readonly Step[]; review: Review }
 ```
+
+`content/types.ts` also holds `VisualId`, `Trace`, `Link` and `Island`.
+
+A lesson's file is named after its id, and its island must list it. Otherwise the check fails, because a lesson nobody lists is a lesson nobody checks.
 
 Trace answers are not written by hand. The visual's own trace function produces them, so the picture and the answer cannot disagree.
 
@@ -57,7 +62,7 @@ Ids are permanent once released. Use lower case with hyphens.
 3. Morgan plays it and edits it.
 4. Morgan sets `status: 'reviewed'` and the date.
 
-Drafts appear in development with a "Draft" label. The production build leaves them out. If a reviewed lesson's content changes later, it goes back to `draft`.
+Drafts appear in development with a "Draft" label. The production build leaves them out. Pages must read `content/published.ts` in a server component: a client component would carry every draft in its script. If a reviewed lesson's content changes later, it goes back to `draft`.
 
 Lessons from outside contributors follow the same four steps, whether or not AI helped write them. Read their code before running it: see `security.md`.
 
@@ -76,14 +81,14 @@ Say only "AI". Do not name a company, model or product, on the site or in the RE
 - ids are unique, and every reference points at something
 - every `solution` passes all its tests
 - every `fix` starter fails at least one test, and passes at least one
-- every accepted order in `order` steps passes a real run, and swapping any two neighbouring lines gives a program that fails, or an order that is listed
+- every accepted order in `order` steps passes a real run, and swapping any two neighbouring lines gives a program that fails, or an order that is listed. The program calls the function many times, so a variable moved above the function is caught
 - the `output` answer matches what the code really prints
 - each `output` step has exactly one correct option, and every option has its own `why`
-- each step has 2 or 3 hints, and no hint contains the solution
+- each step has 2 or 3 hints, and no hint contains the solution: the growth, the right option, the model answer, or any line of code the player has to write
 - solutions compile in strict mode and contain no `any`
 - library links have a `checkedOn` date
 
-Content code is ours, so this check may run it in Node. Player code never runs in Node.
+Content code is ours, so this check may run it in Node. It runs inside the same wrapper as player code (`src/runner/worker.ts`), so `output` options must match what the game prints: arrays and objects are shown as JSON, like `[1,10,9]`. Player code never runs in Node.
 
 ## Writing style
 

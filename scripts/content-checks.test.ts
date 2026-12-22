@@ -1,0 +1,89 @@
+import { expect, test } from 'vitest';
+import { lighthousePoint } from '../content/en/lighthouse-point/island';
+import { sample } from '../content/en/lighthouse-point/sample.lesson';
+import { withoutDrafts } from '../content/published';
+import type { Island, Lesson, Step } from '../content/types';
+import { checkContent } from './content-checks';
+
+const FILE = 'content/en/lighthouse-point/sample.lesson.ts';
+const check = (island: Partial<Island>, files = [FILE]) => checkContent([{ ...lighthousePoint, ...island }], files);
+
+/** The sample lesson with one step changed. */
+function broken(id: string, change: object): string[] {
+  const steps = sample.steps.map((step) => (step.id === id ? ({ ...step, ...change } as Step) : step));
+  return check({ lessons: [{ ...sample, steps }] });
+}
+
+const ORDER = {
+  entry: 'add',
+  lines: ['function add(a: number, b: number): number {', '  let total = a;', '  const more = b;', '  total += more;', '  return total;', '}'],
+  tests: [{ args: [1, 2], expected: 3 }],
+};
+const [right, ...wrong] = [
+  { text: '[1,10,9]', correct: true, why: 'a' },
+  { text: '[1,9,10]', why: 'b' },
+];
+const solve = (body: string) => ({ solution: `function largest(nums: number[]): number {\n  ${body}\n}` });
+const GOOD = 'return Math.max(...nums);';
+
+test('the sample lesson has every kind of step and no problems', () => {
+  const kinds = new Set(sample.steps.map((step) => step.kind));
+  expect([...kinds].sort()).toEqual(['build', 'estimate', 'explain', 'fix', 'learn', 'order', 'predict']);
+  expect(check({})).toEqual([]);
+});
+
+test.each<[string, string, object, string]>([
+  ['a wrong solution', 'fix', solve('return nums.length;'), 'the solution is wrong: largest([3,9,4]) gave 3, expected 9'],
+  ['a solution that never ends', 'fix', solve('while (true) {}'), 'largest([3,9,4]) never finished'],
+  ['a misspelt entry', 'fix', { entry: 'larges' }, 'ReferenceError: larges is not defined'],
+  ['a starter that already works', 'fix', { starter: solve(GOOD).solution }, 'the starter passes every test'],
+  ['a starter that always fails', 'fix', { starter: solve('return NaN;').solution }, 'the starter fails every test'],
+  ['no tests', 'build', { tests: [] }, 'has no tests'],
+  ['a solution that does not compile', 'fix', solve(`const a: string = 1; ${GOOD}`), 'the solution does not compile, line 2'],
+  ['a solution with any', 'fix', solve(`const a: any = nums; return Math.max(...a);`), 'the solution uses "any"'],
+  ['one hint', 'learn', { hints: ['One.'] }, 'needs 2 or 3 hints, but has 1'],
+  ['four hints', 'learn', { hints: ['1', '2', '3', '4'] }, 'needs 2 or 3 hints, but has 4'],
+  ['a hint with the code', 'fix', { hints: ['Look.', 'Try let best=-Infinity;'] }, 'hint 2 contains the solution'],
+  ['a hint with the growth', 'estimate', { hints: ['It is O(1).', 'Look.'] }, 'hint 1 contains the solution'],
+  ['an answer with no reason', 'estimate', { why: {} }, 'the answer O(1) has no "why"'],
+  ['a wrong output answer', 'predict-output', { options: [{ ...right, text: '[1]' }, ...wrong] }, 'says "[1]", but the code prints "[1,10,9]"'],
+  ['no correct option', 'predict-output', { options: wrong }, 'needs exactly one correct option, but has 0'],
+  ['two correct options', 'predict-output', { options: [right, right] }, 'needs exactly one correct option, but has 2'],
+  ['a shared reason', 'predict-output', { options: [right, { text: 'x', why: 'a' }] }, 'every option needs its own "why"'],
+  ['output code that fails', 'predict-output', { code: 'nope();' }, 'the code failed with "ReferenceError: nope is not defined"'],
+  ['a second order that is not listed', 'order', ORDER, 'order [0, 2, 1, 3, 4, 5] also works'],
+  ['a listed order that fails', 'order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5], [0, 1, 2, 4, 3, 5]] }, 'order [0, 1, 2, 4, 3, 5] is wrong'],
+  ['a listed order with a missing line', 'order', { ...ORDER, alsoCorrect: [[0, 1, 9]] }, 'must use every line number from 0 to 5 once'],
+])('refuses %s, naming the file and step', (_, id, change, problem) => {
+  const found = broken(id, change);
+  expect(found.join('\n')).toContain(problem);
+  expect(found.every((line) => line.startsWith(`${FILE}: step "${id}": `))).toBe(true);
+});
+
+test('an order step with two valid orders passes when both are listed', () => {
+  expect(broken('order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5]] })).toEqual([]);
+});
+
+test('ids must be unique and well formed', () => {
+  expect(check({ lessons: [sample, sample] })).toEqual(['content/en/lighthouse-point/island.ts: id "sample" is used twice']);
+  expect(broken('learn', { id: 'order' })).toEqual([`${FILE}: id "order" is used twice`]);
+  expect(broken('learn', { id: 'Learn me' })).toEqual([`${FILE}: id "Learn me" must be lower case with hyphens`]);
+});
+
+test('every lesson file belongs to an island, and every lesson has a file', () => {
+  const lost = 'content/en/lighthouse-point/lost.lesson.ts';
+  expect(check({}, [FILE, lost])).toEqual([expect.stringContaining(`${lost}: no island lists this lesson`)]);
+  expect(check({}, [])).toEqual([expect.stringContaining(`${FILE}: this file does not exist`)]);
+});
+
+test.each(['', 'yesterday', '2026-02-30', '2026-12'])('refuses a link checked on "%s"', (checkedOn) => {
+  const link = { title: 'Arrays', site: 'MDN', url: 'https://example.com', kind: 'article', level: 'beginner', why: 'Clear.' } as const;
+  expect(check({ links: [{ ...link, checkedOn }] })).toEqual([expect.stringContaining('island.ts: link "Arrays": checkedOn must be a real date')]);
+  expect(check({ links: [{ ...link, checkedOn: '2026-12-22' }] })).toEqual([]);
+});
+
+test('production keeps reviewed lessons only', () => {
+  const reviewed: Lesson = { ...sample, id: 'done', review: { status: 'reviewed', reviewedOn: '2026-12-22' } };
+  const [island] = withoutDrafts([{ ...lighthousePoint, lessons: [sample, reviewed] }]);
+  expect(island?.lessons).toEqual([reviewed]);
+});
