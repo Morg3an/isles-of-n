@@ -1,0 +1,10 @@
+import { style } from '@vanilla-extract/css';
+
+// Placeholder look. Real tokens arrive in task 002.
+export const page = style({
+  minHeight: '100vh',
+  padding: 24,
+  color: '#ffffff',
+  background: '#0a2a66',
+  fontFamily: 'system-ui, sans-serif',
+});

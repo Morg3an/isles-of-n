@@ -1,0 +1,51 @@
+import { ESLint } from 'eslint';
+import { beforeAll, expect, test } from 'vitest';
+
+const eslint = new ESLint();
+
+async function rulesBroken(filePath: string, code: string) {
+  const [result] = await eslint.lintText(code, { filePath });
+  return result?.messages.map((message) => message.ruleId);
+}
+
+// The first run loads every plugin, which can take several seconds.
+beforeAll(async () => {
+  await eslint.calculateConfigForFile('src/app/page.tsx');
+}, 60_000);
+
+test.each([
+  ['src/runner/host.ts', "import 'react';"],
+  ['src/runner/host.ts', "import '../../content/types';"],
+  ['src/runner/host.ts', "import '@/detect/detect';"],
+  ['src/detect/worker.ts', "void import('../runner/host');"],
+  ['src/runner/host.ts', "export type T = import('react').ReactNode;"],
+  ['src/domain/xp.ts', "export * from '@/ui/button';"],
+  ['src/ui/button.tsx', "import '@/features/map';"],
+  ['src/features/map/card.tsx', "import '../genny/faces';"],
+  ['src/features/map/card.tsx', "import '@/features/genny/faces';"],
+  ['src/features/map/card.tsx', "import '@/app/page';"],
+  ['content/en/islands.ts', "import '../../src/domain/xp';"],
+  ['content/en/islands.ts', "import 'react';"],
+])('%s may not contain %s', async (file, code) => {
+  expect(await rulesBroken(file, code)).toEqual(['isles/import-boundaries']);
+});
+
+test.each([
+  ['src/app/page.tsx', "import '@/features/map';"],
+  ['src/features/map/card.tsx', "import './deep/inside';"],
+  ['src/features/map/deep/card.tsx', "import '@/features/genny';"],
+  ['src/domain/unlock.ts', "import '../../content/types';"],
+  ['content/en/lighthouse-point/island.ts', "import './halving.lesson';"],
+])('%s may contain %s', async (file, code) => {
+  expect(await rulesBroken(file, code)).toEqual([]);
+});
+
+test.each([
+  ['export const x: any = 1;', '@typescript-eslint/no-explicit-any'],
+  ['// @ts-ignore\nexport const x = 1;', '@typescript-eslint/ban-ts-comment'],
+  ['export const f = (x?: string) => x!;', '@typescript-eslint/no-non-null-assertion'],
+  ["document.body.innerHTML = '';", 'no-restricted-syntax'],
+  ["export const x = <p dangerouslySetInnerHTML={{ __html: '' }} />;", 'no-restricted-syntax'],
+])('%s is refused', async (code, rule) => {
+  expect(await rulesBroken('src/ui/sample.tsx', code)).toContain(rule);
+});

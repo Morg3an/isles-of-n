@@ -1,0 +1,26 @@
+import { expect, test } from '@playwright/test';
+
+// Written out in full, not imported, so a change to the policy has to be made twice on purpose.
+const CSP =
+  "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+for (const path of ['/', '/no-such-page']) {
+  test(`${path} sends the exact security headers`, async ({ request }) => {
+    const headers = (await request.get(path)).headers();
+    expect(headers['content-security-policy']).toBe(CSP);
+    expect(headers['content-security-policy']).not.toContain('unsafe-eval');
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
+  });
+}
+
+test('a .css.ts style reaches the page, and the policy blocks nothing we need', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await page.goto('/');
+  await expect(page.getByRole('main')).toHaveCSS('background-color', 'rgb(10, 42, 102)');
+  expect(errors).toEqual([]);
+});
