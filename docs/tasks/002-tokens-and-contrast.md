@@ -39,6 +39,8 @@ All colours, presets and style settings exist in code, and no choice can make te
 
 **Design change.** The guard no longer switches panels: see decision 31.
 
+**After an audit.** A broken glass strength now ends at solid panels, headings are checked at 33 points instead of 9, and the CSS variable names live in one list.
+
 **Not tested.** Firefox and Safari. Contrast is calculated, not measured from pixels on the screen.
 
 ## Found along the way
