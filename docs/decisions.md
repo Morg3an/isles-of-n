@@ -36,6 +36,7 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 28 | 2026-12-22 | Lessons from outside contributors go through the same review as our own | One standard for players | M |
 | 29 | 2026-12-22 | Import directions are checked by our own small lint rule, `lint/import-boundaries.ts` | It resolves real paths, so relative, `@/` and `import()` forms are all caught, with no extra plugin | P |
 | 30 | 2026-12-22 | Next.js may not write to `AGENTS.md` (`agentRules` and `agentUpgrade` are off) | `next dev` adds its own instructions for agents, and this file is ours | P |
+| 31 | 2026-12-22 | The contrast guard never switches between dark and light panels | Solid panels always pass, so stronger glass is always enough and the player keeps their choice | P |
 
 ## Open questions
 

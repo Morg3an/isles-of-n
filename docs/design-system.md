@@ -15,6 +15,7 @@ The player can change the gradient, the glass and Genny. Everything else is fixe
 | Token | Dark panels | Light panels | Used for |
 |---|---|---|---|
 | `panel` | `#071d49` | `#ffffff` | Panel colour, mixed over the gradient |
+| `codeBackground` | `#041333` at 50% | `#0a2350` at 6% | Behind code, over the panel |
 | `ink` | `#ffffff` | `#0a2350` | Text |
 | `soft` | `#cfe3ff` | `#33507f` | Secondary text |
 | `ok` | `#7df0c0` | `#0a7a52` | Passed |
@@ -39,9 +40,9 @@ Never use colour alone to show meaning. Passed and failed also have an icon and 
 |---|---|---|---|---|---|---|---|
 | Compiler blue (default) | `#0a2a66` | `#3178c6` | 165° | 14 px | 62% | 20 px | dark |
 | Midnight | `#040a1e` | `#16376f` | 180° | 10 px | 70% | 20 px | dark |
-| Daylight | `#cfe8ff` | `#8ec5f7` | 165° | 16 px | 80% | 24 px | light |
-| Lagoon | `#063a52` | `#12939c` | 150° | 18 px | 60% | 28 px | dark |
-| Coral dusk | `#1b2766` | `#c85a78` | 170° | 22 px | 58% | 24 px | dark |
+| Daylight | `#cfe8ff` | `#8ec5f7` | 165° | 16 px | 90% | 24 px | light |
+| Lagoon | `#063a52` | `#108189` | 150° | 18 px | 60% | 28 px | dark |
+| Coral dusk | `#1b2766` | `#b8536e` | 170° | 22 px | 58% | 24 px | dark |
 | Blueprint | `#1546a8` | `#1546a8` | 0° | 0 px | 90% | 4 px | dark |
 
 Genny's colours: Compiler `#8fd6ff`/`#3178c6`, Banana `#fff0a0`/`#f2b705`, Coral `#ffc2b0`/`#e8604c`, Mint `#c5ffe3`/`#1fa67a`, Ink `#8a9cc8`/`#26345f`.
@@ -52,7 +53,7 @@ Players can pick any gradient. They must never end up with code they cannot read
 
 **Rule:** all text, including every code colour, has a contrast of at least 4.5:1 with what is really behind it. Icons, focus rings and control edges need 3:1.
 
-The prototype shows why. These are the lowest values found across the gradient:
+The prototype showed why. These were the lowest values found across the gradient:
 
 | Style | Problem | Measured |
 |---|---|---|
@@ -62,16 +63,15 @@ The prototype shows why. These are the lowest values found across the gradient:
 | Custom white at 35% glass | All code | 1.1 to 1.6 |
 | Custom yellow at 62% glass | All code | 2.9 to 4.0 |
 
-So the first three need fixing in the presets themselves, and the last two need the guard.
+The first three were fixed in the presets above. The last two are the guard's job.
 
 **How it works.** `src/domain/contrast.ts`, pure functions:
 
 1. Sample the gradient at 9 even points, mixing in sRGB as CSS does.
-2. At each point, lay the panel colour over it at the chosen glass strength. For code, then lay the code background over that.
-3. Take the lowest WCAG ratio for each text and code colour.
-4. If any is under 4.5, raise the glass strength one point at a time, up to 100%.
-5. If that is still not enough, switch between dark and light panels and start again from the chosen strength.
-6. For headings on the bare gradient, choose white or `#0a2350`, whichever is better at its worst point. If neither reaches 4.5, put headings on a panel strip.
+2. At each point, lay the panel colour over it at the chosen glass strength, then lay the code background over that.
+3. Take the lowest WCAG ratio of every text and code colour, on both the panel and the code background.
+4. If any is under 4.5, raise the glass strength one point at a time, up to 100%. This is always enough: a solid panel is readable over anything, and a test checks that.
+5. For headings on the bare gradient, choose white or `#0a2350`, whichever is better at its worst point. If neither reaches 4.5, put headings on a panel strip.
 
 **What the player sees.**
 
