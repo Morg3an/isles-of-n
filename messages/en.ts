@@ -13,6 +13,7 @@ export const messages = {
     library: 'Library',
     style: 'Style',
   },
+  lesson: { draft: 'Draft' },
   option: { right: 'Right', wrong: 'Not this one' },
   steps: {
     label: (lesson: string) => `Steps in ${lesson}`,
