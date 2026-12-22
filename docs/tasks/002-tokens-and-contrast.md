@@ -1,6 +1,6 @@
 # 002: Design tokens and the contrast guard
 
-**Status:** review
+**Status:** done
 **Depends on:** 001
 **Read first:** `docs/design-system.md`
 

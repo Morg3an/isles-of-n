@@ -45,6 +45,14 @@ test('yellow at 62% gets stronger glass, and reports both numbers', () => {
   expect(guarded.usedGlass).toBeGreaterThan(62);
 });
 
+// Worked out separately, not with lowestContrast. The other tests use it, so they cannot notice if it forgets a colour.
+test.each([
+  ['error text on a panel', '#117711', 'dark', 43],
+  ['green text on a code background', '#44ee44', 'light', 89],
+] as const)('%s decides how strong the glass must be', (_name, colour, panels, needed) => {
+  expect(guardStyle(custom(colour, colour, 35, panels)).usedGlass).toBe(needed);
+});
+
 test('1,000 random gradients stay readable', () => {
   let seed = 1;
   const random = (below: number) => {
