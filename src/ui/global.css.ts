@@ -8,7 +8,8 @@ globalStyle('*', { boxSizing: 'border-box' });
 // Room for the bars, so a focused control never hides behind one.
 globalStyle('html', { scrollPaddingBlock: 88, WebkitTextSizeAdjust: '100%' });
 
-globalStyle('body', { margin: 0, font: '400 16px/1.5 var(--font-text), system-ui, sans-serif' });
+// Lessons hold long code names, which must break rather than widen a phone page.
+globalStyle('body', { margin: 0, font: '400 16px/1.5 var(--font-text), system-ui, sans-serif', overflowWrap: 'anywhere' });
 globalStyle('h1, h2, h3, p', { margin: 0 });
 globalStyle('h1, h2, h3', { lineHeight: 1.2, fontWeight: 600 });
 globalStyle('button, select, input', { font: 'inherit' });
