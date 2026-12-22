@@ -48,7 +48,8 @@ export function lowestContrast(style: PlayerStyle, glass: number, points = 9): n
 }
 
 function headingOn(style: PlayerStyle) {
-  const behind = gradient(style, 9).map(luminance);
+  // More points than for panels, where the glass evens out dips between them.
+  const behind = gradient(style, 33).map(luminance);
   const worst = (hex: string) => Math.min(...behind.map((colour) => ratio(luminance(rgb(hex)), colour)));
   const best = worst('#ffffff') >= worst('#0a2350') ? '#ffffff' : '#0a2350';
   return worst(best) >= MINIMUM ? best : 'strip';
@@ -63,7 +64,8 @@ export interface GuardedStyle extends PlayerStyle {
 
 /** Makes the glass only as strong as it must be for all text to be readable. Changes nothing else. */
 export function guardStyle(style: PlayerStyle): GuardedStyle {
-  let usedGlass = style.glass;
+  // A damaged save can hold anything, so a glass strength that is not a number means solid panels.
+  let usedGlass = Number.isFinite(style.glass) ? Math.min(100, Math.max(0, style.glass)) : 100;
   // Written as "not enough", so a broken colour (NaN) ends at solid panels instead of slipping through.
   while (usedGlass < 100 && !(lowestContrast(style, usedGlass) >= MINIMUM)) usedGlass = Math.min(100, usedGlass + 1);
   return { ...style, usedGlass, heading: headingOn(style) };

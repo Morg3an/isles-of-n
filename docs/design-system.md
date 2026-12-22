@@ -71,7 +71,7 @@ The first three were fixed in the presets above. The last two are the guard's jo
 2. At each point, lay the panel colour over it at the chosen glass strength, then lay the code background over that.
 3. Take the lowest WCAG ratio of every text and code colour, on both the panel and the code background.
 4. If any is under 4.5, raise the glass strength one point at a time, up to 100%. This is always enough: a solid panel is readable over anything, and a test checks that.
-5. For headings on the bare gradient, choose white or `#0a2350`, whichever is better at its worst point. If neither reaches 4.5, put headings on a panel strip.
+5. For headings on the bare gradient, sample 33 points, since no glass evens out the dips. Choose white or `#0a2350`, whichever is better at its worst point. If neither reaches 4.5, put headings on a panel strip.
 
 **What the player sees.**
 

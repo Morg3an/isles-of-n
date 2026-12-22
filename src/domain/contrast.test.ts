@@ -67,10 +67,20 @@ test('a broken colour gives solid panels, not unreadable text', () => {
   expect(guardStyle(custom('nonsense', '#ffffff', 35, 'dark'))).toMatchObject({ usedGlass: 100, heading: 'strip' });
 });
 
+test.each([NaN, undefined, -5000, 150])('a broken glass strength of %s still ends readable', (glass) => {
+  const broken = { ...custom('#ffffff', '#ffffff', 0, 'dark'), glass } as PlayerStyle;
+  const { usedGlass } = guardStyle(broken);
+  expect(usedGlass).toBeGreaterThanOrEqual(0);
+  expect(usedGlass).toBeLessThanOrEqual(100);
+  expect(lowestContrast(broken, usedGlass)).toBeGreaterThanOrEqual(4.5);
+});
+
 test('headings on the bare gradient are white, navy, or moved to a strip', () => {
   expect(guardStyle(custom('#000000', '#000000', 62, 'dark')).heading).toBe('#ffffff');
   expect(guardStyle(custom('#ffffff', '#ffffff', 62, 'dark')).heading).toBe('#0a2350');
   expect(guardStyle(custom('#000000', '#ffffff', 62, 'dark')).heading).toBe('strip');
+  // Navy passes at 9 points here, but drops to 4.48 between them.
+  expect(guardStyle(custom('#f94c73', '#72c26f', 62, 'dark')).heading).toBe('strip');
 });
 
 test('button text is readable on the yellow', () => {
