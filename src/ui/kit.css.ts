@@ -70,7 +70,7 @@ export const button = styleVariants({
   quiet: [control, quiet],
 });
 
-export const option = style([control, quiet, { flexDirection: 'column', gap: 0, width: '100%', minHeight: 60, fontSize: 18, overflowWrap: 'anywhere' }]);
+export const option = style([control, quiet, { flexDirection: 'column', gap: 0, width: '100%', minHeight: 60, fontSize: 18 }]);
 
 export const result = styleVariants({ right: colours.ok, wrong: colours.bad }, (color) => ({
   display: 'inline-flex',
@@ -87,7 +87,7 @@ export const current = { border: '2px solid transparent', background: colours.in
 
 export const steps = style({ display: 'flex', flexWrap: 'wrap', gap: 6, margin: 0, padding: 0, listStyle: 'none' });
 
-export const stepItem = style({ flex: '1 0 auto' });
+export const stepItem = style({ flex: '1 1 auto' });
 
 export const step = style([
   hoverable,
