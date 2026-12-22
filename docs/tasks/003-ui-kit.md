@@ -1,6 +1,6 @@
 # 003: Shared components, icons and app shell
 
-**Status:** review
+**Status:** done
 **Depends on:** 002
 **Read first:** `docs/design-system.md`, `docs/content-guide.md` (writing style, translation)
 
