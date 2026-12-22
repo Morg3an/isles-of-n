@@ -47,6 +47,7 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 39 | 2026-12-22 | Zod's `mini` build checks saves, and the full one is not used | 8 KB compressed, against 26 KB, and it never tries `new Function` | M |
 | 40 | 2026-12-22 | Version 1 of the save holds only the settings that exist today: the look, and Genny on, calm or off | Nothing is stored before something uses it | M |
 | 41 | 2026-12-22 | Export and import are on `/logbook` | It is where players look at their progress | M |
+| 42 | 2026-12-22 | `Trace` is gone from the content types | Nothing used it. A visual's trace is `Visual.trace` in `src/features/lesson/player.tsx` | M |
 
 ## Open questions
 
