@@ -20,6 +20,7 @@ Tests let an agent prove its own work, and let Morgan review results rather than
 - **Saves:** a good file, a cut-off file, an oversized file, unknown keys, `__proto__`, and one real save from every older version.
 - **Genny:** no repeated lines, and a hint is available while she sulks.
 - **Journeys:** finish a lesson, reload and find it still finished, by mouse and again by keyboard only.
+- **Shared parts:** `tests/e2e/dev/` tests `/dev/styles`, which production does not have, so it uses the development server on port 3000. Yours is reused if it is running.
 - **Accessibility:** an automated axe check on every screen. It finds only some problems, so also try each new screen by keyboard.
 
 ## What to avoid
