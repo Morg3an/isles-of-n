@@ -18,6 +18,7 @@ async function open() {
 const saved = () => readSave(stored.get(KEY) ?? '');
 
 beforeEach(() => {
+  vi.unstubAllGlobals();
   stored = new Map();
   full = [];
   vi.stubGlobal('localStorage', {
@@ -78,6 +79,27 @@ test('an unreadable save is reported, and its copy outlives both playing on and 
   expect(current().damaged).toBe(false);
   expect(stored.get(DAMAGED)).toBe('{"version":1,');
   expect(stored.get(BACKUP)).toBe(before);
+});
+
+test('the damaged notice stays while playing on, and goes once another tab has replaced the save', async () => {
+  let hear: (event: { key: string | null }) => void = () => {};
+  vi.stubGlobal('window', globalThis);
+  vi.stubGlobal('addEventListener', (_type: string, listener: typeof hear) => (hear = listener));
+  stored.set(KEY, 'broken');
+  const { current, updateSave } = await open();
+  updateSave(finish(ONE));
+  updateSave(finish(TWO));
+  expect(current().damaged).toBe(true);
+  stored.set(KEY, JSON.stringify(finish(ONE)(EMPTY_SAVE)));
+  hear({ key: KEY });
+  expect(Object.keys(current().save.steps)).toEqual([ONE]);
+  expect(current().damaged).toBe(false);
+  stored.set(KEY, 'broken');
+  hear({ key: KEY });
+  expect(current().damaged).toBe(true);
+  stored.clear();
+  hear({ key: null });
+  expect(current().damaged).toBe(false);
 });
 
 test('importing straight over an unreadable save copies it too', async () => {

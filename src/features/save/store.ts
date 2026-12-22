@@ -13,7 +13,7 @@ interface State {
   save: SaveV1;
   /** False when the browser is not storing progress. The game goes on from memory. */
   kept: boolean;
-  /** True once a stored save could not be read, until a file replaces it or the page closes. */
+  /** True once a stored save could not be read, until a file or another tab replaces it, or the page closes. */
   damaged: boolean;
 }
 
@@ -25,7 +25,7 @@ function load(): State {
   try {
     const text = localStorage.getItem(KEY);
     const save = text === null ? EMPTY_SAVE : readSave(text);
-    return { save: save ?? EMPTY_SAVE, kept: true, damaged: !save || (state?.damaged ?? false) };
+    return { save: save ?? EMPTY_SAVE, kept: true, damaged: !save };
   } catch {
     return { ...(state ?? FIRST), kept: false };
   }
@@ -57,7 +57,8 @@ export function updateSave(change: (save: SaveV1) => SaveV1) {
   } catch {
     kept = false;
   }
-  show({ save, kept, damaged });
+  // The stored save is readable again by now, but this player still has to know.
+  show({ save, kept, damaged: damaged || current().damaged });
 }
 
 /** Replaces everything, after copying what was there. False if that failed: then nothing has changed. */
