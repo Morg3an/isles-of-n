@@ -24,6 +24,7 @@ const [right, ...wrong] = [
   { text: '[1,9,10]', why: 'b' },
 ];
 const solve = (body: string) => ({ solution: `function largest(nums: number[]): number {\n  ${body}\n}` });
+const solution = (id: string) => sample.steps.flatMap((step) => ('solution' in step && step.id === id ? [step.solution] : []))[0];
 const GOOD = 'return Math.max(...nums);';
 
 test('the sample lesson has every kind of step and no problems', () => {
@@ -41,6 +42,14 @@ test.each<[string, string, object, string]>([
   ['no tests', 'build', { tests: [] }, 'has no tests'],
   ['a solution that does not compile', 'fix', solve(`const a: string = 1; ${GOOD}`), 'the solution does not compile, line 2'],
   ['a solution with any', 'fix', solve(`const a: any = nums; return Math.max(...a);`), 'the solution uses "any"'],
+  ['a line too long for a phone', 'fix', solve(`${GOOD} // ${'x'.repeat(40)}`), 'the solution has a line over 60 characters'],
+  ['a starter with a type error', 'fix', { starter: solve('const a: string = 1; return nums[0] ?? 0;').solution }, 'the starter does not compile, line 2'],
+  ['a finished build starter', 'build', { starter: solution('build') }, 'the starter passes every test'],
+  ['an unreadable build starter', 'build', { starter: 'function countEven((' }, 'the unfinished starter does not compile, line 1'],
+  ['a broken example', 'estimate', { code: 'function last(nums: any { return' }, 'the example does not compile, line 1'],
+  ['output code with a type error', 'predict-output', { code: 'const a: string = [1,10,9];\nconsole.log(a);' }, 'the example does not compile, line 1'],
+  ['no model answer', 'explain', { model: ' ' }, 'needs a model answer'],
+  ['no points', 'explain', { points: [] }, 'at least one point'],
   ['one hint', 'learn', { hints: ['One.'] }, 'needs 2 or 3 hints, but has 1'],
   ['four hints', 'learn', { hints: ['1', '2', '3', '4'] }, 'needs 2 or 3 hints, but has 4'],
   ['a hint with the code', 'fix', { hints: ['Look.', 'Try let best=-Infinity;'] }, 'hint 2 contains the solution'],
@@ -49,10 +58,13 @@ test.each<[string, string, object, string]>([
   ['a wrong output answer', 'predict-output', { options: [{ ...right, text: '[1]' }, ...wrong] }, 'says "[1]", but the code prints "[1,10,9]"'],
   ['no correct option', 'predict-output', { options: wrong }, 'needs exactly one correct option, but has 0'],
   ['two correct options', 'predict-output', { options: [right, right] }, 'needs exactly one correct option, but has 2'],
+  ['the same option twice', 'predict-output', { options: [right, { text: '[1,10,9]', why: 'b' }] }, 'two options have the same text'],
   ['a shared reason', 'predict-output', { options: [right, { text: 'x', why: 'a' }] }, 'every option needs its own "why"'],
   ['output code that fails', 'predict-output', { code: 'nope();' }, 'the code failed with "ReferenceError: nope is not defined"'],
   ['a second order that is not listed', 'order', ORDER, 'order [0, 2, 1, 3, 4, 5] also works'],
   ['a listed order that fails', 'order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5], [0, 1, 2, 4, 3, 5]] }, 'order [0, 1, 2, 4, 3, 5] is wrong'],
+  ['an extra line that is a real line', 'order', { extra: ['let total = 0;'] }, 'the extra line "let total = 0;" is also a real line'],
+  ['an extra line too long for a phone', 'order', { extra: ['x'.repeat(61)] }, 'the extra line has a line over 60'],
   ['a listed order with a missing line', 'order', { ...ORDER, alsoCorrect: [[0, 1, 9]] }, 'must use every line number from 0 to 5 once'],
 ])('refuses %s, naming the file and step', (_, id, change, problem) => {
   const found = broken(id, change);
@@ -62,6 +74,10 @@ test.each<[string, string, object, string]>([
 
 test('an order step with two valid orders passes when both are listed', () => {
   expect(broken('order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5]] })).toEqual([]);
+});
+
+test('a solution may log', () => {
+  expect(broken('fix', solve(`console.log(nums); ${GOOD}`))).toEqual([]);
 });
 
 test('ids must be unique and well formed', () => {

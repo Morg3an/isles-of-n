@@ -8,6 +8,8 @@ type CodeStep = Extract<Step, { kind: 'fix' | 'build' }>;
 type OrderStep = Extract<Step, { kind: 'order' }>;
 type OutputStep = Extract<Step, { mode: 'output' }>;
 type Report = (problem: string) => void;
+/** Code to compile. `where` is its lesson and step. */
+interface Program { where: string; what: 'solution' | 'starter' | 'unfinished starter' | 'example'; code: string }
 
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -16,7 +18,7 @@ export const lessonFile = (island: Island, lesson: Lesson) => `content/en/${isla
 /** Every check in docs/content-guide.md. `files` are the lesson files on disk. No problems means an empty list. */
 export function checkContent(islands: readonly Island[], files: readonly string[]): string[] {
   const problems: string[] = [];
-  const programs = new Map<string, string>();
+  const programs: Program[] = [];
   const known = islands.flatMap((island) => island.lessons.map((lesson) => lessonFile(island, lesson)));
 
   for (const file of files) if (!known.includes(file)) problems.push(`${file}: no island lists this lesson, or its id is not its file name`);
@@ -35,22 +37,28 @@ export function checkContent(islands: readonly Island[], files: readonly string[
       for (const step of lesson.steps) {
         const where = `${file}: step "${step.id}"`;
         const report: Report = (problem) => problems.push(`${where}: ${problem}`);
+        const compile = (what: Program['what'], code: string) => programs.push({ where, what, code });
         checkHints(step, report);
         if (step.kind === 'fix' || step.kind === 'build') {
           checkCode(step, report);
-          programs.set(where, step.solution);
+          compile('solution', step.solution);
+          compile(step.kind === 'fix' ? 'starter' : 'unfinished starter', step.starter);
         } else if (step.kind === 'order') {
           checkOrder(step, report);
-          programs.set(where, step.lines.join('\n'));
+          compile('solution', step.lines.join('\n'));
         } else if (step.kind === 'estimate') {
           if (!step.why[step.answer]) report(`the answer ${step.answer} has no "why"`);
+          compile('example', step.code);
         } else if (step.kind === 'predict' && step.mode === 'output') {
           checkOutput(step, report);
+          compile('example', step.code);
+        } else if (step.kind === 'explain') {
+          if (!step.model.trim() || step.points.length === 0) report('needs a model answer and at least one point');
         }
       }
     }
   }
-  return [...problems, ...checkTypes(programs)];
+  return [...problems, ...checkPrograms(programs)];
 }
 
 function checkIds(file: string, items: readonly { id: string }[], problems: string[]) {
@@ -124,10 +132,9 @@ function failures(code: string, entry: string, tests: readonly TestCase[]): stri
 function checkCode({ kind, entry, starter, solution, tests }: CodeStep, report: Report) {
   if (tests.length === 0) return report('has no tests');
   for (const failure of failures(solution, entry, tests)) report(`the solution is wrong: ${failure}`);
-  if (kind === 'build') return;
   const failed = failures(starter, entry, tests).length;
-  if (failed === 0) report('the starter passes every test, so there is nothing to fix');
-  if (failed === tests.length) report('the starter fails every test. At least one must pass');
+  if (failed === 0) report('the starter passes every test, so there is nothing to do');
+  if (kind === 'fix' && failed === tests.length) report('the starter fails every test. At least one must pass');
 }
 
 /**
@@ -141,8 +148,12 @@ function orderFailure(code: string, entry: string, tests: readonly TestCase[]): 
   return passes(outcome, expected) ? undefined : `calling ${entry} with every test, twice, ${describe(outcome)}, expected ${JSON.stringify(expected)}`;
 }
 
-function checkOrder({ entry, lines, tests, alsoCorrect = [] }: OrderStep, report: Report) {
+function checkOrder({ entry, lines, tests, alsoCorrect = [], extra = [] }: OrderStep, report: Report) {
   if (tests.length === 0) return report('has no tests');
+  for (const line of extra) {
+    if (lines.map(squash).includes(squash(line))) report(`the extra line "${line.trim()}" is also a real line`);
+  }
+  checkWidth('extra line', extra, report);
   const orders = [lines.map((_, i) => i), ...alsoCorrect];
   const program = (order: readonly number[]) => order.map((i) => lines[i]).join('\n');
   // Compared as text, because swapping two equal lines changes nothing.
@@ -167,6 +178,7 @@ function checkOrder({ entry, lines, tests, alsoCorrect = [] }: OrderStep, report
 function checkOutput({ code, options }: OutputStep, report: Report) {
   const correct = options.filter((option) => option.correct);
   if (correct.length !== 1) report(`needs exactly one correct option, but has ${correct.length}`);
+  if (new Set(options.map((option) => option.text.trim())).size < options.length) report('two options have the same text');
   const reasons = options.map((option) => option.why.trim());
   if (reasons.includes('') || new Set(reasons).size < reasons.length) report('every option needs its own "why"');
 
@@ -176,33 +188,50 @@ function checkOutput({ code, options }: OutputStep, report: Report) {
   for (const { text } of correct) if (text !== printed) report(`the correct option says "${text}", but the code prints "${printed}"`);
 }
 
+/** Longer lines do not fit a phone. */
+function checkWidth(what: string, lines: readonly string[], report: Report) {
+  for (const line of lines) if (line.length > 60) report(`the ${what} has a line over 60 characters: "${line.trim()}"`);
+}
+
+// The language has no console of its own. These are the methods the runner replaces.
+const CONSOLE = "declare var console: Record<'log' | 'info' | 'warn' | 'error' | 'debug', (...values: unknown[]) => void>;";
+
 /** Compiles every program in strict mode, all at once because loading the library types is the slow part. */
-function checkTypes(programs: ReadonlyMap<string, string>): string[] {
-  const steps = [...programs];
-  const nameOf = (i: number) => `/step-${i}.ts`;
-  const sources = new Map(steps.map(([, code], i) => [nameOf(i), ts.createSourceFile(nameOf(i), code, ts.ScriptTarget.ES2023, true)]));
+function checkPrograms(programs: readonly Program[]): string[] {
   const options: ts.CompilerOptions = {
     strict: true,
     noEmit: true,
     target: ts.ScriptTarget.ES2023,
     lib: ['lib.es2023.d.ts'],
     types: [],
-    // Each step on its own, so two steps can use the same function name.
+    // Each program on its own, so two of them can use the same function name.
     moduleDetection: ts.ModuleDetectionKind.Force,
   };
+  const texts = new Map([['/console.d.ts', CONSOLE], ...programs.map(({ code }, i) => [`/${i}.ts`, code] as const)]);
   const host = ts.createCompilerHost(options);
   const { getSourceFile, fileExists } = host;
-  host.getSourceFile = (name, ...rest) => sources.get(name) ?? getSourceFile(name, ...rest);
-  host.fileExists = (name) => sources.has(name) || fileExists(name);
-  const program = ts.createProgram([...sources.keys()], options, host);
+  // `target` also carries the module setting above, so it must be passed on.
+  host.getSourceFile = (name, target, ...rest) => {
+    const text = texts.get(name);
+    return text === undefined ? getSourceFile(name, target, ...rest) : ts.createSourceFile(name, text, target, true);
+  };
+  host.fileExists = (name) => texts.has(name) || fileExists(name);
+  const compiled = ts.createProgram([...texts.keys()], options, host);
 
-  return [...sources.values()].flatMap((source, i) => {
-    const where = steps[i]?.[0] ?? source.fileName;
-    const errors = [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)].map((error) => {
-      const line = source.getLineAndCharacterOfPosition(error.start ?? 0).line + 1;
-      return `${where}: the solution does not compile, line ${line}: ${ts.flattenDiagnosticMessageText(error.messageText, ' ')}`;
-    });
+  const problems: string[] = [];
+  programs.forEach(({ where, what, code }, i) => {
+    const report: Report = (problem) => problems.push(`${where}: ${problem}`);
+    checkWidth(what, code.split('\n'), report);
+    const source = compiled.getSourceFile(`/${i}.ts`);
+    if (!source) return;
+    // An empty function to fill in has type errors on purpose, but it must still be readable.
+    const types = what === 'unfinished starter' ? [] : compiled.getSemanticDiagnostics(source);
+    for (const { start = 0, messageText } of [...compiled.getSyntacticDiagnostics(source), ...types]) {
+      const line = source.getLineAndCharacterOfPosition(start).line + 1;
+      report(`the ${what} does not compile, line ${line}: ${ts.flattenDiagnosticMessageText(messageText, ' ')}`);
+    }
     const usesAny = (node: ts.Node): boolean => node.kind === ts.SyntaxKind.AnyKeyword || (ts.forEachChild(node, usesAny) ?? false);
-    return usesAny(source) ? [...errors, `${where}: the solution uses "any"`] : errors;
+    if (what === 'solution' && usesAny(source)) report('the solution uses "any"');
   });
+  return problems;
 }

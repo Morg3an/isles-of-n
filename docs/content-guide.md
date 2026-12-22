@@ -80,12 +80,16 @@ Say only "AI". Do not name a company, model or product, on the site or in the RE
 
 - ids are unique, and every reference points at something
 - every `solution` passes all its tests
-- every `fix` starter fails at least one test, and passes at least one
+- every `fix` starter fails at least one test, and passes at least one. A `build` starter fails at least one
 - every accepted order in `order` steps passes a real run, and swapping any two neighbouring lines gives a program that fails, or an order that is listed. The program calls the function many times, so a variable moved above the function is caught
 - the `output` answer matches what the code really prints
-- each `output` step has exactly one correct option, and every option has its own `why`
+- each `output` step has exactly one correct option, and every option has its own `why` and its own text
+- no `extra` line in an `order` step is also a real line
+- every `explain` step has a model answer and at least one point
 - each step has 2 or 3 hints, and no hint contains the solution: the growth, the right option, the model answer, or any line of code the player has to write
-- solutions compile in strict mode and contain no `any`
+- solutions, `fix` starters and example code compile in strict mode. A `build` starter may be unfinished, but it must be readable
+- solutions contain no `any`
+- no line of code is over 60 characters
 - library links have a `checkedOn` date
 
 Content code is ours, so this check may run it in Node. It runs inside the same wrapper as player code (`src/runner/worker.ts`), so `output` options must match what the game prints: arrays and objects are shown as JSON, like `[1,10,9]`. Player code never runs in Node.
