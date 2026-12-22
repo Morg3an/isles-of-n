@@ -65,6 +65,7 @@ test.each<[string, string, object, string]>([
   ['a second order that is not listed', 'order', ORDER, 'order [0, 2, 1, 3, 4, 5] also works'],
   ['a listed order that fails', 'order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5], [0, 1, 2, 4, 3, 5]] }, 'order [0, 1, 2, 4, 3, 5] is wrong'],
   ['an extra line that is a real line', 'order', { extra: ['let total = 0;'] }, 'the extra line "let total = 0;" is also a real line'],
+  ['an extra line that works too', 'order', { extra: ['    total = total + n;'] }, 'the extra line "total = total + n;" also works in place of a real line'],
   ['an extra line too long for a phone', 'order', { extra: ['x'.repeat(61)] }, 'the extra line has a line over 60'],
   ['a listed order with a missing line', 'order', { ...ORDER, alsoCorrect: [[0, 1, 9]] }, 'must use every line number from 0 to 5 once'],
 ])('refuses %s, naming the file and step', (_, id, change, problem) => {
@@ -75,6 +76,10 @@ test.each<[string, string, object, string]>([
 
 test('an order step with two valid orders passes when both are listed', () => {
   expect(broken('order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5]] })).toEqual([]);
+});
+
+test('an extra line may be a wrong version of a real one', () => {
+  expect(broken('order', { extra: ['    total = n;', '  let total = 1;'] })).toEqual([]);
 });
 
 test('a solution may log', () => {

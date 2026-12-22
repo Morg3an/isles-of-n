@@ -157,6 +157,7 @@ function checkOrder({ entry, lines, tests, alsoCorrect = [], extra = [] }: Order
   if (tests.length === 0) return report('has no tests');
   for (const line of extra) {
     if (lines.map(squash).includes(squash(line))) report(`the extra line "${line.trim()}" is also a real line`);
+    else if (lines.some((_, i) => !orderFailure(lines.with(i, line).join('\n'), entry, tests))) report(`the extra line "${line.trim()}" also works in place of a real line`);
   }
   checkWidth('extra line', extra, report);
   const orders = [lines.map((_, i) => i), ...alsoCorrect];
