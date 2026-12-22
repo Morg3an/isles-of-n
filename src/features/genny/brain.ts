@@ -115,12 +115,12 @@ export function createBrain({ show, move, mayRoam, random = Math.random }: Body)
       roam();
     },
     stop: () => timers.forEach((timer) => clearTimeout(timer)),
-    sulking: () => sulking,
     menuOpen: () => view.menu,
     hush,
     hide() {
       hush();
-      hop('another', 'peek');
+      set({ pose: 'hidden' });
+      roam();
     },
     /** `count` fills in lines such as "2 still red". */
     react(event: GennyEvent, count = 0) {

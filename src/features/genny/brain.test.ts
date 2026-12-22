@@ -107,7 +107,6 @@ test('the seventh poke makes her sulk behind the nearest panel for six seconds',
   const { brain, move, now, poke } = setup();
   poke(7);
   expect(now()).toMatchObject({ mood: 'angry', text: lines.sulk, pose: 'up' });
-  expect(brain.sulking()).toBe(true);
   vi.advanceTimersByTime(2500);
   expect(move.mock.calls).toEqual([['nearest']]);
   expect(now().pose).toBe('ears');
@@ -122,7 +121,6 @@ test('the seventh poke makes her sulk behind the nearest panel for six seconds',
   expect(now().pose).toBe('peek');
   vi.advanceTimersByTime(1000);
   expect(now()).toMatchObject({ mood: 'smug', text: lines.forgiven, pose: 'up' });
-  expect(brain.sulking()).toBe(false);
   vi.advanceTimersByTime(6000);
   poke(1);
   expect(now().menu).toBe(true);
@@ -135,7 +133,6 @@ test.each([100, 1300, 3000])('a hint works %s ms into a sulk, without ending it'
   brain.hint('Look at the middle.');
   expect(now()).toMatchObject({ text: 'Look at the middle.', mood: 'thinking' });
   vi.advanceTimersByTime(2600);
-  expect(brain.sulking()).toBe(true);
   expect(now().pose).toBe('ears');
   expect(move).toHaveBeenCalledWith('nearest');
 });
@@ -156,6 +153,21 @@ test('when nothing happens she moves every 7 to 12 seconds, and sometimes shows 
   vi.advanceTimersByTime(1500);
   expect(late.move).toHaveBeenCalledOnce();
   expect(late.now().pose).toBe('up');
+});
+
+test('sent away, she stays out of sight until her next move, unless she has something to say', () => {
+  const { brain, move, now, poke } = setup();
+  poke(1);
+  brain.hide();
+  vi.advanceTimersByTime(6900);
+  expect(now()).toMatchObject({ pose: 'hidden', menu: false, text: '' });
+  expect(move).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(600);
+  expect(now().pose).toBe('peek');
+
+  brain.hide();
+  brain.react('run:all-passed');
+  expect(now().pose).toBe('up');
 });
 
 test('she does not move while she is talking, and an event stops a move', () => {
