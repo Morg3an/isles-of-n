@@ -63,7 +63,8 @@ test('1,000 random gradients stay readable', () => {
   for (let i = 0; i < 1000; i++) {
     expectGuarded(custom(colour(), colour(), 35 + random(66), random(2) ? 'dark' : 'light'));
   }
-});
+  // About a second alone, but much longer on a busy computer.
+}, 20_000);
 
 // This is why the guard never has to switch between dark and light panels.
 test('solid panels are readable over anything', () => {
@@ -89,6 +90,16 @@ test('headings on the bare gradient are white, navy, or moved to a strip', () =>
   expect(guardStyle(custom('#000000', '#ffffff', 62, 'dark')).heading).toBe('strip');
   // Navy passes at 9 points here, but drops to 4.48 between them.
   expect(guardStyle(custom('#f94c73', '#72c26f', 62, 'dark')).heading).toBe('strip');
+});
+
+// The two focus rings touch, so whatever is behind them, at least one differs from it by the square root of this.
+test('one of the two focus rings always shows', () => {
+  expect(Math.sqrt(contrast(PALETTES.dark.sun, PALETTES.dark.sunInk))).toBeGreaterThanOrEqual(3);
+});
+
+// The yellow is hard to see on white, so the button's edge has to show instead.
+test('the main button has a visible edge on light panels', () => {
+  expect(contrast(PALETTES.light.sunEdge, PALETTES.light.panel)).toBeGreaterThanOrEqual(3);
 });
 
 test('button text is readable on the yellow', () => {

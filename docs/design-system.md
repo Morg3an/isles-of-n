@@ -21,6 +21,7 @@ The player can change the gradient, the glass and Genny. Everything else is fixe
 | `ok` | `#7df0c0` | `#0a7a52` | Passed |
 | `bad` | `#ff93a5` | `#b81f3d` | Failed |
 | `sun` | `#ffd84d` | `#ffd84d` | Main buttons, highlights, `any`. Always with `#2b2100` text |
+| `sunEdge` | `#c79a10` | `#8a5a00` | Edge of main buttons, since yellow is hard to see on white |
 
 Code colours:
 
@@ -87,12 +88,15 @@ Genny's colours are free, but her eyes and mouth stay dark on light, and she get
 
 ## Hover
 
-Five choices: Lift, Glow, Tilt, Squish, None. They apply only on devices with a real hover, never to disabled controls, and never move neighbouring items. Focus is always visible, whatever the choice.
+Five choices: Lift, Glow, Tilt, Squish, None. They apply only on devices with a real hover, never to disabled controls, and never move neighbouring items. Glow is a shadow, not movement, so Calm keeps it. The area that catches the mouse stays still while the button moves, or it would shake at its edges.
+
+Focus is always visible, whatever the choice. It has two rings that touch: yellow `sun` outside and dark `#2b2100` inside. Whatever is behind them, at least one has 3:1.
 
 ## Shape and space
 
 - Glass panels with a 1 px edge. Blur 0 to 40 px, glass 35 to 100%, corners 0 to 36 px.
-- Main buttons are yellow with a solid lower edge. One main button per panel.
+- Main buttons are yellow with a solid lower edge. One main button per panel. Other buttons use the code background with a 1 px `soft` edge.
+- The bar is always solid `#071d49`, on top from 800 px wide and with its links at the bottom below that. Dialogs are solid too, since the guard does not know what is behind them.
 - Leave about 90 px above the first panel on a screen, so Genny has somewhere to sit.
 - Drawings are flat shapes with light from the top left: a base, a darker side and a light edge.
 

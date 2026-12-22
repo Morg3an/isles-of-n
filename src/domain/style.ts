@@ -3,12 +3,12 @@
 export const PALETTES = {
   dark: {
     panel: '#071d49', codeBackground: '#04133380',
-    ink: '#ffffff', soft: '#cfe3ff', ok: '#7df0c0', bad: '#ff93a5', sun: '#ffd84d', sunInk: '#2b2100',
+    ink: '#ffffff', soft: '#cfe3ff', ok: '#7df0c0', bad: '#ff93a5', sun: '#ffd84d', sunEdge: '#c79a10', sunInk: '#2b2100',
     keyword: '#8fd0ff', type: '#7df0c0', number: '#ffd84d', string: '#ffb38a', comment: '#a9bcdc',
   },
   light: {
     panel: '#ffffff', codeBackground: '#0a23500f',
-    ink: '#0a2350', soft: '#33507f', ok: '#0a7a52', bad: '#b81f3d', sun: '#ffd84d', sunInk: '#2b2100',
+    ink: '#0a2350', soft: '#33507f', ok: '#0a7a52', bad: '#b81f3d', sun: '#ffd84d', sunEdge: '#8a5a00', sunInk: '#2b2100',
     keyword: '#0b5cb5', type: '#0a7a52', number: '#8a5a00', string: '#a8400c', comment: '#55698c',
   },
 } as const;
@@ -40,3 +40,16 @@ export const GENNY_PALETTES = {
   Mint: { light: '#c5ffe3', dark: '#1fa67a' },
   Ink: { light: '#8a9cc8', dark: '#26345f' },
 } as const;
+
+export const HOVERS = ['lift', 'glow', 'tilt', 'squish', 'none'] as const;
+
+/** Everything about how the game looks that a player can choose. */
+export interface Look {
+  style: PlayerStyle;
+  genny: keyof typeof GENNY_PALETTES;
+  hover: (typeof HOVERS)[number];
+  /** Turns off movement. The system's reduced-motion setting does the same. */
+  calm: boolean;
+}
+
+export const DEFAULT_LOOK: Look = { style: PRESETS['Compiler blue'], genny: 'Compiler', hover: 'lift', calm: false };
