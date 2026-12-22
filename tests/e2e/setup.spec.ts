@@ -29,6 +29,7 @@ test('a .css.ts style reaches the page, and the policy blocks nothing we need', 
 test('development pages are not on the real site', async ({ request }) => {
   expect((await request.get('/dev/styles')).status()).toBe(404);
   expect((await request.get('/dev/runner')).status()).toBe(404);
+  expect((await request.get('/dev/player')).status()).toBe(404);
 });
 
 test('draft lessons are not on the real site', async ({ request }) => {

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
-import { DEFAULT_LOOK } from '@/domain/style';
+import { Learn } from '@/features/lesson';
+import { GameShell } from '@/features/save';
 import { Note } from '@/ui/kit';
-import { Shell } from '@/ui/shell';
 import { onSea } from '@/ui/world.css';
 import { islands } from '../../../../../content/published';
 import { messages } from '../../../../../messages/en';
@@ -16,9 +16,11 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const lesson = islands.find((island) => island.id === id)?.lessons.find((one) => one.id === lessonId);
   if (!lesson) notFound();
   return (
-    <Shell look={DEFAULT_LOOK}>
+    <GameShell>
       <h1 className={onSea}>{lesson.title}</h1>
       {lesson.review.status === 'draft' && <Note>{messages.lesson.draft}</Note>}
-    </Shell>
+      {/* Task 010 adds the other kinds. */}
+      {lesson.steps.map((step) => step.kind === 'learn' && <Learn key={step.id} id={`${id}/${lessonId}/${step.id}`} step={step} />)}
+    </GameShell>
   );
 }

@@ -53,6 +53,8 @@ A lesson's file is named after its id, and its island must list it. Otherwise th
 
 Trace answers are not written by hand. The visual's own trace function produces them, so the picture and the answer cannot disagree.
 
+To add a visual, write a `Visual` (see `src/features/lesson/player.tsx`): a pure trace function, the code, a sentence for each state and a picture. Then add its name to `VisualId` and to `PLAYERS` in `learn.tsx`. The player itself does not change.
+
 Ids are permanent once released. Use lower case with hyphens.
 
 ## Who does what
@@ -84,7 +86,7 @@ Say only "AI". Do not name a company, model or product, on the site or in the RE
 - every accepted order in `order` steps passes a real run, and swapping any two neighbouring lines gives a program that fails, or an order that is listed. The program calls the function many times, so a variable moved above the function is caught
 - the `output` answer matches what the code really prints
 - each `output` step has exactly one correct option, and every option has its own `why` and its own text
-- no `extra` line in an `order` step is also a real line
+- no `extra` line in an `order` step is also a real line, or passes the tests in place of one
 - every `explain` step has a model answer and at least one point
 - each step has 2 or 3 hints, and no hint contains the solution: the growth, the right option, the model answer, or any line of code the player has to write
 - solutions, `fix` starters and example code compile in strict mode. A `build` starter may be unfinished, but it must be readable
