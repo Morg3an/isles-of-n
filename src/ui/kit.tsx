@@ -1,11 +1,11 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 import { messages } from '../../messages/en';
 import { Icon, type IconName } from './icons/icon';
 import * as css from './kit.css';
 
-/** A glass panel. */
-export function Panel({ children }: { children: ReactNode }) {
-  return <div className={css.panel}>{children}</div>;
+/** A glass panel. `ref` is there for `usePerch`. */
+export function Panel({ ref, children }: { ref?: Ref<HTMLDivElement>; children: ReactNode }) {
+  return <div ref={ref} className={css.panel}>{children}</div>;
 }
 
 type NativeButton = Omit<ComponentProps<'button'>, 'className' | 'style' | 'type'>;
