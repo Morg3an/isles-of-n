@@ -31,6 +31,6 @@ Tests let an agent prove its own work, and let Morgan review results rather than
 
 ## CI
 
-On every push and pull request: `bun ci`, `check`, `build`, `test:e2e`, `bun audit --prod --audit-level=high`. Monthly: library links.
+On every pull request and every push to `main`: `bun ci`, `check`, `test:e2e` (which builds first), `bun audit --prod --audit-level=high`. Monthly: library links.
 
 A flaky test is a bug. Fix it or remove it with a reason. Do not add retries to hide it.

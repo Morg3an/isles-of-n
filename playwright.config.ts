@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3100;
 
-// Tests the production build, so run `bun run build` first.
+// Tests the production build, which `bun run test:e2e` makes first.
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: Boolean(process.env.CI),

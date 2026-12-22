@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 permissions:
@@ -25,6 +26,6 @@ jobs:
       - run: bun ci
       - run: bun audit --prod --audit-level=high
       - run: bun run check
-      - run: bun run build
       - run: bunx playwright install --with-deps chromium
+      # Makes the production build first.
       - run: bun run test:e2e
