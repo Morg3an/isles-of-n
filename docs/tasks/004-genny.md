@@ -1,6 +1,6 @@
 # 004: Genny
 
-**Status:** review
+**Status:** done
 **Depends on:** 003
 **Read first:** `docs/genny.md`, `docs/design-system.md` (motion)
 
