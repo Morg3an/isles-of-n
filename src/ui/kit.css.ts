@@ -104,7 +104,7 @@ export const step = style([
     justifyContent: 'center',
     gap: 6,
     width: '100%',
-    minHeight: 44,
+    minHeight: 46,
     padding: '0 14px',
     border: 0,
     borderRadius: 14,
