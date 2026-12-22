@@ -38,7 +38,7 @@ We do not use Bun-only APIs or set `bunVersion` for Vercel. The site is static, 
 src/
   app/            routes: /, /map, /island/[id]/[lesson], /arcade/[game],
                   /boss/[id], /logbook, /library, /style, /runner
-  features/       map, lesson, arcade, boss, genny, logbook, library, style-lab, rest
+  features/       map, lesson, arcade, boss, genny, logbook, library, style-lab, rest, save
   runner/         host.ts (page side), frame.ts, worker.ts, protocol.ts
   detect/         rules/, detect.ts, worker.ts
   domain/         progress, review, xp, unlock, contrast, save
@@ -72,7 +72,7 @@ Rules for the first release: `any` in a type position, `sort()` with no comparat
 ## State
 
 - React state for what is on screen.
-- One small store for progress and settings, in `domain`, read with `useSyncExternalStore`. No state library.
+- One small store for progress and settings, in `src/features/save/`, read with `useSyncExternalStore`. It alone touches `localStorage`. The rules for checking and upgrading a save are pure functions in `domain`. No state library.
 - Pages render without saved data first, then fill it in, so the static HTML always matches.
 
 ## Saved data

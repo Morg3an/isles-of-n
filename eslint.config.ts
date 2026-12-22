@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint';
 import { importBoundaries } from './lint/import-boundaries';
 
 const noHtml = 'Untrusted text must never become HTML. See rule 5 in AGENTS.md.';
+const htmlSinks = '/^(innerHTML|outerHTML|insertAdjacentHTML|setHTMLUnsafe|createContextualFragment|srcdoc)$/';
 
 export default defineConfig(
   globalIgnores(['.next/', '_reference/', 'next-env.d.ts', 'playwright-report/', 'test-results/']),
@@ -21,14 +22,19 @@ export default defineConfig(
       'no-new-func': 'error',
       'no-restricted-syntax': [
         'error',
-        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: noHtml },
+        { selector: "JSXAttribute[name.name=/^(dangerouslySetInnerHTML|srcDoc)$/]", message: noHtml },
         { selector: "Property[key.name='dangerouslySetInnerHTML']", message: noHtml },
         { selector: "Property[key.value='dangerouslySetInnerHTML']", message: noHtml },
-        { selector: 'MemberExpression[property.name=/^(innerHTML|outerHTML|insertAdjacentHTML)$/]', message: noHtml },
-        { selector: 'MemberExpression[property.value=/^(innerHTML|outerHTML|insertAdjacentHTML)$/]', message: noHtml },
+        { selector: `MemberExpression[property.name=${htmlSinks}]`, message: noHtml },
+        { selector: `MemberExpression[property.value=${htmlSinks}]`, message: noHtml },
         { selector: "MemberExpression[object.name='document'][property.name=/^write(ln)?$/]", message: noHtml },
+        { selector: "MemberExpression[object.property.name='document'][property.name=/^write(ln)?$/]", message: noHtml },
       ],
     },
+  },
+  {
+    files: ['src/domain/**'],
+    rules: { 'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'sessionStorage', 'navigator'] },
   },
   {
     files: ['**/*.{js,jsx,mjs,cjs}'],

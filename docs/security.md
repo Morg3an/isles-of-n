@@ -98,7 +98,7 @@ The development server may need `'unsafe-eval'`. It must never appear in a produ
 1. Refuse files over 1 MB before reading them.
 2. Parse the JSON, then check it with a strict Zod schema that rejects unknown keys.
 3. Drop progress for ids that do not exist. Rebuild objects key by key, so names like `__proto__` never get through.
-4. Limit every string and list.
+4. Limit every string and list. Colours go into CSS, so accept only `/^#[0-9a-f]{6}$/i`. Numbers must be inside their slider's limits.
 5. Show a summary, ask, back up the current save, then replace it.
 
 ## Dependencies

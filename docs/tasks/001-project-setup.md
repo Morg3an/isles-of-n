@@ -49,4 +49,4 @@ An empty but complete project: every command in `AGENTS.md` works, and CI runs t
 ## Found along the way
 
 - `bun audit --prod` lists three moderate findings in `css-what`, which `@vanilla-extract/css` brings in. They are below the `high` level that fails the build.
-- `domain` must not use the DOM, but the store in `architecture.md` lives in `domain` and needs `localStorage`. Lint covers imports only. Settle this in task 008.
+- `domain` must not use the DOM, but the store in `architecture.md` lives in `domain` and needs `localStorage`. Settled by decision 32, and lint now checks it.

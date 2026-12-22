@@ -1,3 +1,4 @@
+import { globSync } from 'node:fs';
 import { ESLint } from 'eslint';
 import { beforeAll, expect, test } from 'vitest';
 
@@ -53,6 +54,10 @@ test.each([
   ["export const x = { 'dangerouslySetInnerHTML': { __html: '' } };", 'no-restricted-syntax'],
   ["document.write('');", 'no-restricted-syntax'],
   ["document.writeln('');", 'no-restricted-syntax'],
+  ["window.document.write('');", 'no-restricted-syntax'],
+  ["document.body.setHTMLUnsafe('');", 'no-restricted-syntax'],
+  ["document.createRange().createContextualFragment('');", 'no-restricted-syntax'],
+  ["export const x = <iframe title='x' srcDoc='' />;", 'no-restricted-syntax'],
   ["eval('1');", 'no-eval'],
   ["setTimeout('1', 1);", 'no-implied-eval'],
   ["export const f = new Function('1');", 'no-new-func'],
@@ -64,4 +69,12 @@ test.each([
 
 test.each(['src/ui/old.js', 'src/ui/old.jsx', 'old.mjs', 'old.cjs'])('%s is refused: source is TypeScript', async (file) => {
   expect(await rulesBroken(file, '')).toContain('no-restricted-syntax');
+});
+
+test('styles live in .css.ts files only', () => {
+  expect(globSync('{src,content,messages}/**/*.{css,scss}')).toEqual([]);
+});
+
+test.each(["localStorage.getItem('x');", 'void window.name;', 'void document.title;'])('domain may not use the browser: %s', async (code) => {
+  expect(await rulesBroken('src/domain/save.ts', code)).toEqual(['no-restricted-globals']);
 });

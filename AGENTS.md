@@ -45,10 +45,10 @@ These exist once task 001 is done. If one is missing, that is a bug in the setup
 | Path | Holds | Must not import |
 |---|---|---|
 | `src/app/` | Routes only; thin | |
-| `src/features/` | One folder per screen or system (`map`, `lesson`, `arcade`, `genny`, `style-lab`, `rest`, `logbook`, `library`) | Another feature's internals |
+| `src/features/` | One folder per screen or system (`map`, `lesson`, `arcade`, `genny`, `style-lab`, `rest`, `logbook`, `library`, `save`) | Another feature's internals |
 | `src/runner/` | Runs player code in a sandbox | React, `features`, `content` |
 | `src/detect/` | Reads player code for Genny; never runs it | `runner`, React |
-| `src/domain/` | Pure game rules: progress, review dates, XP, contrast | React, the DOM, anything above |
+| `src/domain/` | Pure game rules: save format, progress, review dates, XP, contrast | React, the DOM, anything above |
 | `src/ui/` | Shared components, icons, tokens | `features` |
 | `content/en/` | Islands, lessons, challenges | Anything but the content types |
 | `messages/en.ts` | Every interface string and every line Genny says | |
