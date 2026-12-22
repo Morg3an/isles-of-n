@@ -28,12 +28,17 @@ export function checkContent(islands: readonly Island[], files: readonly string[
   for (const island of islands) {
     const islandFile = `content/en/${island.id}/island.ts`;
     checkIds(islandFile, island.lessons, problems);
-    for (const { title, checkedOn } of island.links) {
+    for (const { title, url, checkedOn } of island.links) {
       if (!isDate(checkedOn)) problems.push(`${islandFile}: link "${title}": checkedOn must be a real date such as 2026-12-22`);
+      if (!url.startsWith('https://')) problems.push(`${islandFile}: link "${title}": url must start with https://`);
     }
     for (const lesson of island.lessons) {
       const file = lessonFile(island, lesson);
       checkIds(file, lesson.steps, problems);
+      if (lesson.steps.length === 0) problems.push(`${file}: has no steps`);
+      if (lesson.review.status === 'reviewed' && !isDate(lesson.review.reviewedOn ?? '')) {
+        problems.push(`${file}: a reviewed lesson needs a real reviewedOn date such as 2026-12-22`);
+      }
       for (const step of lesson.steps) {
         const where = `${file}: step "${step.id}"`;
         const report: Report = (problem) => problems.push(`${where}: ${problem}`);
@@ -47,7 +52,7 @@ export function checkContent(islands: readonly Island[], files: readonly string[
           checkOrder(step, report);
           compile('solution', step.lines.join('\n'));
         } else if (step.kind === 'estimate') {
-          if (!step.why[step.answer]) report(`the answer ${step.answer} has no "why"`);
+          if (!step.why[step.answer]?.trim()) report(`the answer ${step.answer} has no "why"`);
           compile('example', step.code);
         } else if (step.kind === 'predict' && step.mode === 'output') {
           checkOutput(step, report);

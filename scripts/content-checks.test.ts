@@ -55,6 +55,7 @@ test.each<[string, string, object, string]>([
   ['a hint with the code', 'fix', { hints: ['Look.', 'Try let best=-Infinity;'] }, 'hint 2 contains the solution'],
   ['a hint with the growth', 'estimate', { hints: ['It is O(1).', 'Look.'] }, 'hint 1 contains the solution'],
   ['an answer with no reason', 'estimate', { why: {} }, 'the answer O(1) has no "why"'],
+  ['a blank reason', 'estimate', { why: { 'O(1)': ' ' } }, 'the answer O(1) has no "why"'],
   ['a wrong output answer', 'predict-output', { options: [{ ...right, text: '[1]' }, ...wrong] }, 'says "[1]", but the code prints "[1,10,9]"'],
   ['no correct option', 'predict-output', { options: wrong }, 'needs exactly one correct option, but has 0'],
   ['two correct options', 'predict-output', { options: [right, right] }, 'needs exactly one correct option, but has 2'],
@@ -96,6 +97,20 @@ test.each(['', 'yesterday', '2026-02-30', '2026-12'])('refuses a link checked on
   const link = { title: 'Arrays', site: 'MDN', url: 'https://example.com', kind: 'article', level: 'beginner', why: 'Clear.' } as const;
   expect(check({ links: [{ ...link, checkedOn }] })).toEqual([expect.stringContaining('island.ts: link "Arrays": checkedOn must be a real date')]);
   expect(check({ links: [{ ...link, checkedOn: '2026-12-22' }] })).toEqual([]);
+});
+
+test.each(['http://example.com', 'example.com/arrays', 'javascript:alert(1)'])('refuses a link to "%s"', (url) => {
+  const link = { title: 'Arrays', site: 'MDN', url, kind: 'article', level: 'beginner', why: 'Clear.', checkedOn: '2026-12-22' } as const;
+  expect(check({ links: [link] })).toEqual([expect.stringContaining('link "Arrays": url must start with https://')]);
+});
+
+test.each([undefined, 'soon'])('refuses a lesson reviewed on %s', (reviewedOn) => {
+  const review = { status: 'reviewed', reviewedOn } as const;
+  expect(check({ lessons: [{ ...sample, review }] })).toEqual([`${FILE}: a reviewed lesson needs a real reviewedOn date such as 2026-12-22`]);
+});
+
+test('refuses a lesson with no steps', () => {
+  expect(check({ lessons: [{ ...sample, steps: [] }] })).toEqual([`${FILE}: has no steps`]);
 });
 
 test('production keeps reviewed lessons only', () => {

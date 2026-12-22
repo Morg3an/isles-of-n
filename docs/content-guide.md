@@ -90,7 +90,8 @@ Say only "AI". Do not name a company, model or product, on the site or in the RE
 - solutions, `fix` starters and example code compile in strict mode. A `build` starter may be unfinished, but it must be readable
 - solutions contain no `any`
 - no line of code is over 60 characters
-- library links have a `checkedOn` date
+- every lesson has at least one step, and a `reviewed` lesson has a real `reviewedOn` date
+- library links start with `https://` and have a real `checkedOn` date
 
 Content code is ours, so this check may run it in Node. It runs inside the same wrapper as player code (`src/runner/worker.ts`), so `output` options must match what the game prints: arrays and objects are shown as JSON, like `[1,10,9]`. Player code never runs in Node.
 
