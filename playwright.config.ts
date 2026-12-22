@@ -16,7 +16,8 @@ export default defineConfig({
     { name: 'firefox', testMatch: '**/runner.spec.ts', testIgnore: '**/dev/**', use: devices['Desktop Firefox'] },
     { name: 'webkit', testMatch: '**/runner.spec.ts', testIgnore: '**/dev/**', use: devices['Desktop Safari'] },
     // The development pages are not in the production build.
-    { name: 'dev', testMatch: '**/dev/**', use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:3000' } },
+    { name: 'warm-up', testMatch: '**/dev/warm-up.ts', use: { baseURL: 'http://localhost:3000' } },
+    { name: 'dev', testMatch: '**/dev/*.spec.ts', dependencies: ['warm-up'], use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:3000' } },
   ],
   webServer: preview ? [] : [
     { command: `bun run start --port ${PORT}`, port: PORT, reuseExistingServer: false },
