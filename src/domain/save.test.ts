@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { EMPTY_SAVE, finishStep, keepKnown, readSave } from './save';
+import * as z from 'zod/mini';
+import { EMPTY_SAVE, finishStep, keepDraft, keepKnown, readDraft, readSave } from './save';
 
 const STEP = 'lighthouse-point/sample/learn';
 
@@ -91,4 +92,19 @@ test.each([
 ])('in %s at %s, the day played is %s', (zone, now, day) => {
   vi.stubEnv('TZ', zone);
   expect(finishStep(EMPTY_SAVE, STEP, new Date(now)).daysPlayed).toEqual([day]);
+});
+
+test('keeps the latest draft of a step, beside the others', () => {
+  const save = keepDraft(keepDraft(keepDraft(EMPTY_SAVE, 'a/b/one', 'first'), 'a/b/two', 'other'), 'a/b/one', 'second');
+  expect(save.drafts).toEqual({ 'a/b/one': 'second', 'a/b/two': 'other' });
+  expect(readSave(JSON.stringify({ ...save, updatedAt: '2026-12-22T10:00:00Z' }))?.drafts).toEqual(save.drafts);
+});
+
+test.each(['', '{', '[1', '["a"]', '{"0":1}', 'null'])('a draft that does not fit the step is no draft: %s', (draft) => {
+  expect(readDraft(keepDraft(EMPTY_SAVE, STEP, draft), STEP, z.array(z.number()))).toBeUndefined();
+});
+
+test('reads back a draft that fits', () => {
+  expect(readDraft(keepDraft(EMPTY_SAVE, STEP, '[1,2]'), STEP, z.array(z.number()))).toEqual([1, 2]);
+  expect(readDraft(EMPTY_SAVE, STEP, z.array(z.number()))).toBeUndefined();
 });

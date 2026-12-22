@@ -88,7 +88,7 @@ interface SaveV1 {
   xp: number;
   steps: Record<string, { doneAt: string }>;              // "lighthouse-point/halving/fix"
   reviews: Record<string, { stage: 0 | 1 | 2 | 3 | 4; dueOn: string }>;
-  drafts: Record<string, string>;                         // code and written answers
+  drafts: Record<string, string>;                         // half-done work: code, or JSON that the step checks
   daysPlayed: string[];                                   // local dates
   settings: { look: Look; genny: 'on' | 'calm' | 'off' }; // Look is in domain/style.ts
 }

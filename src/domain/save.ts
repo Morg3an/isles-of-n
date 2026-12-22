@@ -55,14 +55,22 @@ export const EMPTY_SAVE: SaveV1 = {
   settings: { look: DEFAULT_LOOK, genny: 'on' },
 };
 
-/** Checks everything, because the text can come from anywhere. Undefined if anything at all is wrong. */
-export function readSave(text: string): SaveV1 | undefined {
+/** Undefined if anything at all is wrong. */
+function read<Value>(text: string, shape: z.ZodMiniType<Value>): Value | undefined {
   try {
-    return saveV1.safeParse(JSON.parse(text)).data;
+    return shape.safeParse(JSON.parse(text)).data;
   } catch {
     return undefined;
   }
 }
+
+/** Checks everything, because the text can come from anywhere. */
+export const readSave = (text: string) => read(text, saveV1);
+
+/** The work on a step so far. It can come from an imported file, so each step checks its own. */
+export const readDraft = <Value>(save: SaveV1, step: string, shape: z.ZodMiniType<Value>) => read(save.drafts[step] ?? '', shape);
+
+export const keepDraft = (save: SaveV1, step: string, draft: string): SaveV1 => ({ ...save, drafts: { ...save.drafts, [step]: draft } });
 
 /** Leaves out progress for steps that do not exist. */
 export function keepKnown(save: SaveV1, stepIds: readonly string[]): SaveV1 {
