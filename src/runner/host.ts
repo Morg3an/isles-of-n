@@ -1,8 +1,11 @@
 import { isFromFrame, LIMITS, type Json, type Result, type Run } from './protocol';
 
 export type Ending =
-  | { kind: 'finished' | 'cancelled' | 'too-long' }
+  | { kind: 'finished' | 'cancelled' | 'too-long' | 'failed' }
   | { kind: 'syntax-error'; line: number; message: string };
+
+/** Far longer than one test can take, so silence means the frame did not load or has crashed. */
+const SILENCE_MS = 10_000;
 
 let current = new AbortController();
 let runs = 0;
@@ -20,9 +23,15 @@ export async function runTests(
   const { signal } = (current = new AbortController());
   if (new Blob([code]).size > LIMITS.code) return { kind: 'too-long' };
 
-  const { stripTypes } = await import('./strip');
+  let stripped;
+  try {
+    const { stripTypes } = await import('./strip');
+    stripped = stripTypes(code);
+  } catch {
+    // The file did not load, or the code is nested too deeply to read.
+    return { kind: signal.aborted ? 'cancelled' : 'failed' };
+  }
   if (signal.aborted) return { kind: 'cancelled' };
-  const stripped = stripTypes(code);
   if (!('js' in stripped)) return { kind: 'syntax-error', ...stripped };
   const run: Run = { type: 'run', runId: String(++runs), js: stripped.js, entry, argsList };
 
@@ -35,7 +44,13 @@ export async function runTests(
     frame.src = '/runner';
 
     let next = 0;
+    let silence: ReturnType<typeof setTimeout>;
+    const listen = () => {
+      clearTimeout(silence);
+      silence = setTimeout(() => end({ kind: 'failed' }), SILENCE_MS);
+    };
     const end = (ending: Ending) => {
+      clearTimeout(silence);
       removeEventListener('message', hear);
       frame.remove();
       resolve(ending);
@@ -43,6 +58,7 @@ export async function runTests(
     const hear = ({ source, data }: MessageEvent<unknown>) => {
       // The frame's origin is "null", so only its window can prove who is speaking.
       if (source !== frame.contentWindow || !isFromFrame(data)) return;
+      listen();
       // The frame's origin is "null", so no target origin can be named either.
       if (data.type === 'ready') return frame.contentWindow?.postMessage(run, '*');
       if (data.runId !== run.runId) return;
@@ -54,5 +70,6 @@ export async function runTests(
     addEventListener('message', hear);
     signal.addEventListener('abort', () => end({ kind: 'cancelled' }), { once: true });
     document.body.append(frame);
+    listen();
   });
 }

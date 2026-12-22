@@ -46,6 +46,23 @@ test('a syntax error gives its line, and very long code is refused', async ({ pa
   await expect(page.getByRole('log')).toContainText('{"kind":"too-long"}');
 });
 
+test('a run ends when the frame or the type stripper does not load', async ({ page }) => {
+  const log = page.getByRole('log').locator('p');
+  await page.clock.install();
+  await page.route((url) => url.pathname === '/runner', (route) => route.abort());
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(page.locator('iframe')).toHaveCount(1);
+  await page.clock.fastForward(10_000);
+  await expect(log).toHaveText(['running', '{"kind":"failed"}']);
+  await expect(page.locator('iframe')).toHaveCount(0);
+
+  await page.unrouteAll();
+  await page.reload();
+  await page.route('**/*runner_strip*', (route) => route.abort());
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect(log).toHaveText(['running', '{"kind":"failed"}']);
+});
+
 test('messages from another window, or with an old runId, are ignored', async ({ page }) => {
   // A real frame that also sends forged results for an old run, then a window that is not the frame.
   await page.route('**/runner', (route) =>

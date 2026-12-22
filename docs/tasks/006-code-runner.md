@@ -54,4 +54,6 @@ Player code runs safely in the browser, and nothing it does can reach the game.
 ## Found along the way
 
 - For 011: `json` is not valid JSON for `undefined`, `NaN` or a cut result. Treat a failed `JSON.parse` as a wrong answer.
+- For 011: a run can end as `failed`, when the connection drops or the frame crashes. Say so, and offer to try again.
+- For 011: only Chromium gives the line of a syntax error that Sucrase misses, such as the same `const` twice.
 - For 011: a `Map` or `Set` shows as `{}`. Print its contents before a lesson uses one.

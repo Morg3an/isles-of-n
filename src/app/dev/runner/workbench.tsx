@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { DEFAULT_LOOK } from '@/domain/style';
 import { cancelRun, runTests } from '@/runner/host';
 import { Button, Panel } from '@/ui/kit';
@@ -15,6 +15,8 @@ const SAMPLE = `function double(n: number): number {
 }`;
 
 export function Workbench() {
+  // Text typed before React is ready would be lost.
+  const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [code, setCode] = useState(SAMPLE);
   const [lines, setLines] = useState<readonly string[]>([]);
 
@@ -31,7 +33,7 @@ export function Workbench() {
         <Panel>
           <label className={css.field}>
             Code
-            <textarea rows={8} cols={36} value={code} onChange={(event) => setCode(event.target.value)} spellCheck={false} />
+            <textarea rows={8} cols={36} value={code} disabled={!ready} onChange={(event) => setCode(event.target.value)} spellCheck={false} />
           </label>
           <div className={css.row}>
             <Button onClick={() => void run()}>Run double(1), double(2), double(3)</Button>
