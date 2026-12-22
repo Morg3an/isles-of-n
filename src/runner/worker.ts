@@ -17,10 +17,20 @@ function harness(limits: typeof LIMITS) {
     return json ?? String(value);
   }
 
+  /** Printing must never fail a right answer, and JSON cannot hold a looped list or a bigint. */
+  function print(value: unknown): string {
+    if (typeof value === 'string' || value instanceof Error) return String(value);
+    try {
+      return show(value);
+    } catch {
+      return String(value);
+    }
+  }
+
   // shortcut: a Map or Set prints as {}, print its contents when a lesson needs it.
   const log = (...values: unknown[]) => {
     if (logs.length > limits.logs) return;
-    const line = values.map((value) => (typeof value === 'string' || value instanceof Error ? String(value) : show(value))).join(' ');
+    const line = values.map(print).join(' ');
     logs.push(logs.length === limits.logs ? '… (cut)' : cut(line, limits.logLine));
   };
   Object.assign(console, { log, info: log, warn: log, error: log, debug: log });

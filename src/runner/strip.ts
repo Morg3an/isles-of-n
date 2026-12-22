@@ -2,10 +2,15 @@ import { transform } from 'sucrase';
 
 export type Stripped = { js: string } | { line: number; message: string };
 
-/** Removes the types and keeps every line where it was. It does not check the types. */
+// The runner loads a plain script, where `export` is an error. Pasted TypeScript often has it.
+// shortcut: also matches inside a multi-line string, use Sucrase's tokens if a lesson needs one.
+const EXPORT = /^([ \t]*)export\s+(?:default\s+)?(?=(?:async\s+function|function|class|const|let|var)\b)/gm;
+
+/** Removes the types and any `export`, and keeps every line where it was. It does not check the types. */
 export function stripTypes(code: string): Stripped {
   try {
-    return { js: transform(code, { transforms: ['typescript'], disableESTransforms: true }).code };
+    const { code: js } = transform(code, { transforms: ['typescript'], disableESTransforms: true });
+    return { js: js.replace(EXPORT, '$1') };
   } catch (error) {
     if (!(error instanceof Error)) throw error;
     const { loc } = error as { loc?: { line: number } };

@@ -24,7 +24,7 @@ game page ── postMessage ──► /runner frame ── creates ──► wo
 ```
 
 1. The page embeds `/runner` in `<iframe sandbox="allow-scripts">`. **Never add `allow-same-origin`.** Together they would undo the sandbox.
-2. Types are stripped on the page. The frame receives plain JavaScript.
+2. Types, and any `export` before a declaration, are stripped on the page. The frame receives plain JavaScript.
 3. The frame runs one test at a time, each in a new worker from a `blob:` URL. One test cannot change the next.
 4. A test that takes over 1 second is stopped and its worker is terminated. The clock starts when the worker is ready.
 5. The worker cuts results to size and sends them as plain data. It then blocks `postMessage`, so player code cannot send anything itself. If a stray message still gets out, it ends that test.
@@ -81,6 +81,7 @@ type Outcome =
 - Limits: code 50 KB, one result 10 KB, 100 log lines of 1,000 characters for each test, one run at a time. Longer code is refused. Longer results and logs are cut and labelled.
 - `json` is text to show and compare. For `undefined`, `NaN` or a cut result it is not valid JSON, so such a result never matches an expected value. A test that times out has no logs.
 - Syntax errors that Sucrase misses arrive as `threw`, with the line at the start of the message. Firefox and WebKit give no line and no reason for these.
+- `console.log` never fails a test. A value JSON cannot hold, such as a looped list, is logged as `String(value)`. Returning one is still an error.
 - Show results as text. Never as HTML.
 
 ## Reading player code
