@@ -156,9 +156,11 @@ test('her menu works by keyboard and has no axe problems', async ({ page }) => {
   await expect(speech(page)).toHaveText('Look at the middle one first.');
   await expect(genny(page)).toBeFocused();
 
-  // Leaving the menu closes it, and she listens again.
+  // A click on her words is not leaving. Leaving closes the menu, and she listens again.
   await page.keyboard.press('Enter');
+  await page.getByText('Coucou! Need something?').click({ force: true });
   await expect(genny(page)).toHaveAttribute('aria-expanded', 'true');
+  await genny(page).focus();
   await page.keyboard.press('Shift+Tab');
   await expect(genny(page)).toHaveAttribute('aria-expanded', 'false');
   await page.getByRole('button', { name: 'Two fail' }).click();

@@ -106,7 +106,8 @@ function Body({ calm }: { calm: boolean }) {
   };
 
   return (
-    <div ref={own} data-calm={calm || undefined}>
+    // Focusable, so a click between her buttons does not count as leaving her menu.
+    <div ref={own} tabIndex={-1} data-calm={calm || undefined}>
       <div ref={genny} className={css.genny} data-pose={view.pose} data-away>
         <button ref={button} type="button" className={css.button} aria-label={messages.genny.button} aria-expanded={view.menu} onClick={() => brain?.poke()}>
           <span className={css.edge}>
