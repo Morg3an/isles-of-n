@@ -94,7 +94,7 @@ Focus is always visible, whatever the choice. It has two rings that touch: yello
 
 ## Shape and space
 
-- Glass panels with a 1 px edge. Blur 0 to 40 px, glass 35 to 100%, corners 0 to 36 px.
+- Glass panels with a 1 px edge. Blur 0 to 40 px, glass 35 to 100%, corners 0 to 36 px. The gradient's angle is 0 to 360 degrees.
 - Main buttons are yellow with a solid lower edge. One main button per panel. Other buttons use the code background with a 1 px `soft` edge.
 - The bar is always solid `#071d49`, on top from 800 px wide and with its links at the bottom below that. Dialogs are solid too, since the guard does not know what is behind them.
 - Leave about 90 px above the first panel on a screen, so Genny has somewhere to sit.

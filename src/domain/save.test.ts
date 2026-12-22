@@ -1,0 +1,94 @@
+import { afterEach, expect, test, vi } from 'vitest';
+import { EMPTY_SAVE, finishStep, keepKnown, readSave } from './save';
+
+const STEP = 'lighthouse-point/sample/learn';
+
+// A save as version 1 writes it. Keep it unchanged when there is a version 2, to test the upgrade.
+const GOOD = {
+  version: 1,
+  updatedAt: '2026-12-22T09:30:00.000Z',
+  xp: 40,
+  steps: { [STEP]: { doneAt: '2026-12-22T09:30:00.000Z' } },
+  reviews: { 'lighthouse-point/sample': { stage: 0, dueOn: '2026-12-23' } },
+  drafts: { 'lighthouse-point/sample/explain': '<img src=x onerror=alert(1)>' },
+  daysPlayed: ['2026-12-22'],
+  settings: {
+    look: {
+      style: { start: '#0a2a66', end: '#3178C6', angle: 165, blur: 14, glass: 62, corners: 20, panels: 'dark' },
+      genny: 'Compiler',
+      hover: 'lift',
+      calm: false,
+    },
+    genny: 'on',
+  },
+};
+const { look } = GOOD.settings;
+const withLook = (change: object) => ({ settings: { ...GOOD.settings, look: { ...look, ...change } } });
+const withStyle = (change: object) => withLook({ style: { ...look.style, ...change } });
+const read = (change: object) => readSave(JSON.stringify({ ...GOOD, ...change }));
+
+afterEach(() => vi.unstubAllEnvs());
+
+test('reads a good save, and an empty one', () => {
+  expect(read({})).toEqual(GOOD);
+  expect(readSave(JSON.stringify(EMPTY_SAVE))).toEqual(EMPTY_SAVE);
+});
+
+test.each<[string, object]>([
+  ['another version', { version: 2 }],
+  ['an unknown key', { admin: true }],
+  ['an unknown key in the settings', { settings: { ...GOOD.settings, admin: true } }],
+  ['a missing key', { drafts: undefined }],
+  ['a colour with more CSS after it', withStyle({ start: '#0a2a66, url(https://x.test/a)' })],
+  ['a colour with a line break after it', withStyle({ start: '#0a2a66\n' })],
+  ['a see-through colour', withStyle({ end: '#00000000' })],
+  ['too little glass', withStyle({ glass: 34 })],
+  ['too much blur', withStyle({ blur: 41 })],
+  ['corners below zero', withStyle({ corners: -1 })],
+  ['an angle that is text', withStyle({ angle: '165' })],
+  ['an unknown hover', withLook({ hover: 'explode' })],
+  ['unknown Genny colours', withLook({ genny: 'constructor' })],
+  ['XP below zero', { xp: -1 }],
+  ['a step id with two parts', { steps: { 'lighthouse-point/sample': { doneAt: GOOD.updatedAt } } }],
+  ['a day that does not exist', { daysPlayed: ['2026-02-30'] }],
+  ['too many days', { daysPlayed: Array(10_001).fill('2026-12-22') }],
+  ['a draft that is too long', { drafts: { [STEP]: 'x'.repeat(50_001) } }],
+  ['too many drafts', { drafts: Object.fromEntries(Array.from({ length: 5_001 }, (_, i) => [`a/b/${i}`, ''])) }],
+])('refuses %s', (_, change) => {
+  expect(read(change)).toBeUndefined();
+});
+
+test.each(['', '{', 'null', '[]', '"text"', JSON.stringify(GOOD).slice(0, -9)])('refuses text that is not a whole save: %s', (text) => {
+  expect(readSave(text)).toBeUndefined();
+});
+
+test('__proto__ never gets through', () => {
+  const text = JSON.stringify(GOOD);
+  expect(readSave(text.replace('{', '{"__proto__":{"xp":1},'))).toBeUndefined();
+  const save = readSave(text.replace('"steps":{', '"steps":{"__proto__":{"doneAt":"2026-12-22T09:30:00.000Z"},'));
+  expect(Object.keys(save?.steps ?? {})).not.toContain('__proto__');
+  expect(save?.steps).not.toHaveProperty('doneAt');
+});
+
+test('drops progress for lessons and steps that do not exist', () => {
+  const save = readSave(JSON.stringify(GOOD)) ?? EMPTY_SAVE;
+  expect(keepKnown(save, [STEP])).toEqual({ ...GOOD, drafts: {} });
+  expect(keepKnown(save, [])).toEqual({ ...GOOD, steps: {}, reviews: {}, drafts: {} });
+});
+
+test('finishing a step again keeps its first date and counts the day once', () => {
+  const first = finishStep(EMPTY_SAVE, STEP, new Date(2026, 11, 22, 9));
+  const again = finishStep(first, STEP, new Date(2026, 11, 22, 10));
+  expect(again).toEqual(first);
+  expect(finishStep(first, STEP, new Date(2026, 11, 23)).daysPlayed).toEqual(['2026-12-22', '2026-12-23']);
+});
+
+test.each([
+  ['Africa/Nairobi', '2026-12-22T20:59:00Z', '2026-12-22'],
+  ['Africa/Nairobi', '2026-12-22T21:01:00Z', '2026-12-23'],
+  ['America/Los_Angeles', '2026-12-23T07:59:00Z', '2026-12-22'],
+  ['America/Los_Angeles', '2026-12-23T08:01:00Z', '2026-12-23'],
+])('in %s at %s, the day played is %s', (zone, now, day) => {
+  vi.stubEnv('TZ', zone);
+  expect(finishStep(EMPTY_SAVE, STEP, new Date(now)).daysPlayed).toEqual([day]);
+});
