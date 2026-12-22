@@ -1,6 +1,6 @@
 # 001: Project setup and CI
 
-**Status:** review
+**Status:** done
 **Depends on:** nothing
 **Read first:** `docs/architecture.md`, `docs/testing.md`, `docs/security.md` (headers)
 
