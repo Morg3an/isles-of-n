@@ -33,13 +33,17 @@ function frame(script: typeof testScript, harness: string, ms: number) {
         // The game page checks every field before it uses this.
         finish(data as Result);
       } else {
-        // Ends the test at the first stray message, so a flood never builds up.
+        // The worker blocks postMessage. If a browser has a way around that, the first stray message ends the test.
         threw('postMessage is not available here');
       }
     };
     worker.onerror = (event) => {
       event.preventDefault();
-      threw(event.message.replace(/^Uncaught /, ''));
+      // Firefox and WebKit give no message or line for a syntax error.
+      const { message = 'SyntaxError: the browser cannot read this code', lineno = 0 } = event as Partial<ErrorEvent>;
+      // The player's code starts on the line after the harness.
+      const line = lineno - harness.split('\n').length;
+      threw(`${line > 0 ? `Line ${line}: ` : ''}${message.replace(/^Uncaught /, '')}`);
     };
   }
 

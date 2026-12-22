@@ -36,6 +36,10 @@ function harness(limits: typeof LIMITS) {
   };
 
   Object.assign(globalThis, {
+    // Leaves `post` above as the only way out.
+    postMessage() {
+      throw new Error('postMessage is not available here');
+    },
     __islesRun(entry: () => (...args: unknown[]) => unknown, args: unknown[]) {
       try {
         const value = entry()(...args);
@@ -52,7 +56,10 @@ function harness(limits: typeof LIMITS) {
 
 export const HARNESS = `(${String(harness)})(${JSON.stringify(LIMITS)});`;
 
-/** One test as a whole script. The frame gets this function as text too. */
+/**
+ * One test as a whole script. The frame gets this function as text too.
+ * Strict mode, as in a TypeScript module: a misspelt variable is an error, not a new global.
+ */
 export function testScript(harnessText: string, js: string, entry: string, args: readonly unknown[]): string {
-  return `${harnessText}\n${js}\n;__islesRun(() => ${entry}, ${JSON.stringify(args)});`;
+  return `"use strict";${harnessText}\n${js}\n;__islesRun(() => ${entry}, ${JSON.stringify(args)});`;
 }

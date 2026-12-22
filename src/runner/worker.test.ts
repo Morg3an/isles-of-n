@@ -20,6 +20,8 @@ test.each([
   ['return missing', 'ReferenceError: missing is not defined'],
   ['const a: unknown[] = []; a.push(a); return a', 'circular'],
   ['throw null', 'null'],
+  ['let result = 0; resutl = 1; return result', 'ReferenceError: resutl is not defined'],
+  ['postMessage({ outcome: 1, logs: 1 }); return 1', 'postMessage is not available here'],
 ])('%s is reported', (body, message) => {
   expect(run(body).outcome).toMatchObject({ kind: 'threw', message: expect.stringContaining(message) });
 });

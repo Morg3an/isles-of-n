@@ -60,8 +60,26 @@ test('stops a test that never ends, and runs the ones after it', async ({ page }
 
 test('a flood of messages does not freeze the page', async ({ page }) => {
   const { outcomes, longestPause } = await run(page, 'if (n === 0) while (true) postMessage("x".repeat(1000)); return n', 2);
-  expect(outcomes).toEqual([{ kind: 'threw', message: 'postMessage is not available here' }, { kind: 'returned', json: '1' }]);
+  expect(outcomes).toEqual([{ kind: 'threw', message: 'Error: postMessage is not available here' }, { kind: 'returned', json: '1' }]);
   expect(longestPause).toBeLessThan(500);
+});
+
+test('player code cannot send a message of its own', async ({ page }) => {
+  const message = '{ outcome: "x".repeat(1e6), logs: 1 }';
+  const { outcomes } = await run(
+    page,
+    `if (n === 0) postMessage(${message});
+     if (n === 1) DedicatedWorkerGlobalScope.prototype.postMessage.call(self, ${message});
+     if (n === 2) { delete globalThis.postMessage; postMessage(${message}); }
+     return 'sent'`,
+    3,
+  );
+  expect(outcomes).toEqual(Array(3).fill({ kind: 'threw', message: expect.any(String) }));
+});
+
+test('an error that only the browser finds still ends the test, with its line if there is one', async ({ page, browserName }) => {
+  const { outcomes } = await run(page, '\nconst a = 1;\nconst a = 2;\n');
+  expect(outcomes).toEqual([{ kind: 'threw', message: expect.stringMatching(browserName === 'chromium' ? /^Line 3: SyntaxError/ : /^SyntaxError/) }]);
 });
 
 test('one test cannot change the next', async ({ page }) => {
