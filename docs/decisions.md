@@ -38,6 +38,10 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 30 | 2026-12-22 | Next.js may not write to `AGENTS.md` (`agentRules` and `agentUpgrade` are off) | `next dev` adds its own instructions for agents, and this file is ours | P |
 | 31 | 2026-12-22 | The contrast guard never switches between dark and light panels | Solid panels always pass, so stronger glass is always enough and the player keeps their choice | P |
 | 32 | 2026-12-22 | The save store lives in `src/features/save/`, and `domain` keeps only the pure save rules | `domain` must not touch the browser, and lint now checks that | P |
+| 33 | 2026-12-22 | `order` steps have `entry` and `tests`, like `fix` steps | The check needs a way to tell whether an order works | M |
+| 34 | 2026-12-22 | Sucrase 3.35.1 strips the types from player code | 47 KB compressed, against about 1 MB for TypeScript | M |
+| 35 | 2026-12-22 | Every test gets a new worker, and every run a new frame | One test cannot change the next, and cancelling needs no message of its own | P |
+| 36 | 2026-12-22 | Results carry the test's log lines | The protocol had a limit for logs but no place for them | P |
 
 ## Open questions
 
