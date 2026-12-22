@@ -1,6 +1,6 @@
 import { style } from '@vanilla-extract/css';
 
-// Placeholder look. Real tokens arrive in task 002.
+// Placeholder look. The app shell in task 003 replaces it.
 export const page = style({
   minHeight: '100vh',
   padding: 24,
