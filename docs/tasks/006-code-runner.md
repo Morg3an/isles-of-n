@@ -1,6 +1,6 @@
 # 006: The code runner
 
-**Status:** todo
+**Status:** review
 **Depends on:** 001
 **Read first:** `docs/security.md`, `docs/architecture.md` (running and reading)
 
@@ -17,11 +17,11 @@ Player code runs safely in the browser, and nothing it does can reach the game.
 
 ## Accepted when
 
-- [ ] Every attempt in the `security.md` table is a browser test, and passes in Chromium, Firefox and WebKit against the production build
-- [ ] A test that never ends is marked "timed out" and the tests after it still run
-- [ ] A flood of messages does not freeze the page
-- [ ] Messages from any other window, or with an old `runId`, are ignored
-- [ ] Opening `/runner` directly is harmless
+- [x] Every attempt in the `security.md` table is a browser test, and passes in Chromium, Firefox and WebKit against the production build
+- [x] A test that never ends is marked "timed out" and the tests after it still run
+- [x] A flood of messages does not freeze the page
+- [x] Messages from any other window, or with an old `runId`, are ignored
+- [x] Opening `/runner` directly is harmless
 - [ ] The same tests pass on a Vercel preview. Morgan deploys it; list the exact steps for him
 
 ## Notes
@@ -31,8 +31,27 @@ Player code runs safely in the browser, and nothing it does can reach the game.
 
 ## Handover
 
-_Filled in by the agent: what changed, how each point was checked, what was not tested._
+**What changed**
+
+- `src/runner/`: `host.ts` (page side), `frame.ts`, `worker.ts`, `protocol.ts` and `strip.ts`.
+- `/runner`: plain HTML with its own headers, set in `next.config.ts`.
+- `/dev/runner`: runs code by hand, with a cancel button. Development only. The real screen is task 011.
+- Playwright and CI now use Firefox and WebKit for the runner tests.
+- Sucrase 3.35.1 is a new dependency (decision 34).
+
+**How each point was checked**
+
+| Point | Check |
+|---|---|
+| Attack table, timeouts, flood, opening `/runner` | `tests/e2e/runner.spec.ts`, in all three engines, against the production build. A local server counts connections, so "blocked" means nothing arrived |
+| Wrong window, old `runId`, cancel, syntax errors | `tests/e2e/dev/runner.spec.ts`, in Chromium |
+| Message shapes and limits | Unit tests in `src/runner/` |
+
+**WebKit differs in one way:** it lets the frame use `caches`, but the store is empty, separate from ours, and gone by the next run. The design did not change.
+
+**Not tested:** a Vercel preview (steps for Morgan are in `docs/testing.md`), Safari itself, and real phones.
 
 ## Found along the way
 
-_Other work noticed but not done._
+- For 011: `json` is not valid JSON for `undefined`, `NaN` or a cut result. Treat a failed `JSON.parse` as a wrong answer.
+- For 011: a `Map` or `Set` shows as `{}`. Print its contents before a lesson uses one.

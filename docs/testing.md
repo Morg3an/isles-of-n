@@ -30,6 +30,17 @@ Tests let an agent prove its own work, and let Morgan review results rather than
 - Real waiting. Use fake timers for reviews, rest breaks and Genny.
 - Randomness without a fixed seed.
 
+## The runner on a Vercel preview
+
+Morgan does this, because it needs a deployment.
+
+1. Deploy the branch, and copy the preview address.
+2. In Vercel, under Settings, Deployment Protection, turn off protection for previews. Otherwise every test sees a login page.
+3. Run `PREVIEW_URL=https://the-address.vercel.app bunx playwright test e2e/runner.spec`
+4. Turn the protection back on.
+
+WebKit needs system libraries that some Linux systems lack. Leave it out with `--project=chromium --project=firefox`, or run it in Playwright's container.
+
 ## CI
 
 On every pull request and every push to `main`: `bun ci`, `check`, `test:e2e` (which builds first), `bun audit --prod --audit-level=high`. Monthly: library links.

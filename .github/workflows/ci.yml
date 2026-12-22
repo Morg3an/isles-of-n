@@ -26,6 +26,6 @@ jobs:
       - run: bun ci
       - run: bun audit --prod --audit-level=high
       - run: bun run check
-      - run: bunx playwright install --with-deps chromium
+      - run: bunx playwright install --with-deps chromium firefox webkit
       # Makes the production build first.
       - run: bun run test:e2e
