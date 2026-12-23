@@ -1,11 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { finishStep } from '@/domain/save';
 import { Genny, usePerch } from '@/features/genny';
 import { updateSave, useSave } from '@/features/save';
 import { Button, Panel, Steps } from '@/ui/kit';
+import { button } from '@/ui/kit.css';
 import type { Step } from '../../../content/types';
 import { messages } from '../../../messages/en';
 import { Coding } from './coding';
@@ -36,7 +38,8 @@ export function LessonScreen({ path, title, steps }: { path: string; title: stri
   // Coming back opens the first step that is not finished.
   const step = steps.find((one) => one.id === chosen) ?? steps.find((one) => !isDone(one)) ?? steps[0];
   if (!step) return null;
-  const next = steps[steps.indexOf(step) + 1];
+  // After the last step, back to one that was skipped.
+  const next = steps[steps.indexOf(step) + 1] ?? steps.find((one) => !isDone(one));
   const label = (one: Step) => {
     const name = messages.lesson.kinds[one.kind];
     const same = steps.filter(({ kind }) => kind === one.kind);
@@ -88,6 +91,12 @@ export function LessonScreen({ path, title, steps }: { path: string; title: stri
             {shared.done && next && (
               <div className={css.row}>
                 <Button kind="main" onClick={() => goOn(next.id)}>{messages.lesson.next(label(next))}</Button>
+              </div>
+            )}
+            <p role="status" className={css.message}>{!next && messages.lesson.finished(title)}</p>
+            {!next && (
+              <div className={css.row}>
+                <Link href="/map" className={button.main}>{messages.lesson.toMap}</Link>
               </div>
             )}
           </div>
