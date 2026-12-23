@@ -1,6 +1,6 @@
 # 012: The map and the first full lesson
 
-**Status:** review
+**Status:** done
 **Depends on:** 004, 010, 011
 **Read first:** `docs/world.md`, `docs/content-guide.md`, `docs/product.md`
 
