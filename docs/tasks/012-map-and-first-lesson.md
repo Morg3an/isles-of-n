@@ -44,6 +44,5 @@ On the real site the map has nothing to play until a lesson is reviewed. Lightho
 
 ## Found along the way
 
-- `scripts/content-checks.test.ts` takes about 80 seconds, because it starts the TypeScript compiler for almost every test.
 - Finishing a step gives no XP yet, and the card does not say what an island teaches.
 - The bar still links to `/arcade`, `/library` and `/style`, which do not exist yet.

@@ -8,9 +8,9 @@ import { checkContent } from './content-checks';
 const FILE = 'content/en/lighthouse-point/sample.lesson.ts';
 const check = (island: Partial<Island>, files = [FILE]) => checkContent([{ ...lighthousePoint, lessons: [sample], ...island }], files);
 
-/** The sample lesson with one step changed. */
+/** One step of the sample lesson, changed. Alone, because checking the others every time is slow. */
 function broken(id: string, change: object): string[] {
-  const steps = sample.steps.map((step) => (step.id === id ? ({ ...step, ...change } as Step) : step));
+  const steps = sample.steps.filter((step) => step.id === id).map((step) => ({ ...step, ...change }) as Step);
   return check({ lessons: [{ ...sample, steps }] });
 }
 
@@ -101,7 +101,8 @@ test('a solution may log', () => {
 
 test('ids must be unique and well formed', () => {
   expect(check({ lessons: [sample, sample] })).toEqual(['content/en/lighthouse-point/island.ts: id "sample" is used twice']);
-  expect(broken('learn', { id: 'order' })).toEqual([`${FILE}: id "order" is used twice`]);
+  const twice = sample.steps.map((step) => (step.id === 'learn' ? { ...step, id: 'order' } : step));
+  expect(check({ lessons: [{ ...sample, steps: twice }] })).toEqual([`${FILE}: id "order" is used twice`]);
   expect(broken('learn', { id: 'Learn me' })).toEqual([`${FILE}: id "Learn me" must be lower case with hyphens`]);
 });
 
