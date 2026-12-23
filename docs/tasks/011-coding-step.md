@@ -1,6 +1,6 @@
 # 011: The Fix step
 
-**Status:** review
+**Status:** done
 **Depends on:** 006, 007, 008, 010
 **Read first:** `docs/learning-design.md` (Fix, Build), `docs/design-system.md` (accessibility)
 
