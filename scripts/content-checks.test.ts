@@ -91,6 +91,11 @@ test('an order step with two valid orders passes when both are listed', () => {
   expect(broken('order', { ...ORDER, alsoCorrect: [[0, 2, 1, 3, 4, 5]] })).toEqual([]);
 });
 
+test('two closing braces in a row may swap without being listed', () => {
+  const lines = ['function total(rows: number[][]): number {', '  let sum = 0;', '  for (const row of rows) {', '    for (const n of row) {', '      sum += n;', '    }', '  }', '  return sum;', '}'];
+  expect(broken('order', { entry: 'total', lines, tests: [{ args: [[[1, 2], [3]]], expected: 6 }] })).toEqual([]);
+});
+
 test('an extra line may be a wrong version of a real one', () => {
   expect(broken('order', { extra: ['    total = n;', '  let total = 1;'] })).toEqual([]);
 });

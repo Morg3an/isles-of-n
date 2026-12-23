@@ -160,8 +160,8 @@ function checkOrder({ entry, lines, tests, alsoCorrect = [], extra = [] }: Order
   }
   checkWidth('extra line', extra, report);
   const orders = [lines.map((_, i) => i), ...alsoCorrect];
-  const program = (order: readonly number[]) => order.map((i) => lines[i]).join('\n');
-  // Compared as text, because swapping two equal lines changes nothing.
+  const program = (order: readonly number[]) => order.map((i) => lines[i]?.trim()).join('\n');
+  // Compared as text without the indent, as the game does. Swapping two equal lines changes nothing.
   const listed = new Set(orders.map(program));
 
   for (const order of orders) {
