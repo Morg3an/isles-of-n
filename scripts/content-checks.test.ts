@@ -79,6 +79,7 @@ test.each<[string, string, object, string]>([
   ['an unknown field', 'predict-trace', { fields: ['lo', 'middle'] }, 'the visual has no field "middle"'],
   ['no fields', 'predict-trace', { fields: [] }, 'has no fields to fill in'],
   ['input the visual cannot read', 'predict-trace', { input: [1, 2, 3] }, 'the visual cannot read this input'],
+  ['a search in numbers that are not sorted', 'predict-trace', { input: { nums: [2, 8, 5, 12, 16, 23, 31], target: 31 } }, 'the visual cannot read this input'],
   ['a listed order with a missing line', 'order', { ...ORDER, alsoCorrect: [[0, 1, 9]] }, 'must use every line number from 0 to 5 once'],
 ])('refuses %s, naming the file and step', (_, id, change, problem) => {
   const found = broken(id, change);

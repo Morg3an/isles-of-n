@@ -12,7 +12,8 @@ export interface Round {
   line: number;
 }
 
-export const searchInput = z.object({ nums: z.array(z.number()), target: z.number() });
+const inOrder = (nums: readonly number[]) => nums.every((n, i) => n >= (nums[i - 1] ?? n));
+export const searchInput = z.object({ nums: z.array(z.number()).check(z.refine(inOrder)), target: z.number() });
 
 /** Every round a visual can ask about. Pure, because the content check uses it too. Throws if the input has the wrong shape. */
 export const ROUNDS: Record<VisualId, (input: Json) => readonly Round[]> = {

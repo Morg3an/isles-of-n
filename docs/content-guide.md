@@ -85,7 +85,7 @@ Say only "AI". Do not name a company, model or product, on the site or in the RE
 - every `fix` starter fails at least one test, and passes at least one. A `build` starter fails at least one
 - every accepted order in `order` steps passes a real run, and swapping any two neighbouring lines gives a program that fails, or an order that is listed. The program calls the function many times, so a variable moved above the function is caught
 - the `output` answer matches what the code really prints
-- each `trace` step has 3 to 5 rounds, no more than the visual has, and its input and fields are ones the visual knows
+- each `trace` step has 3 to 5 rounds, no more than the visual has, and its input and fields are ones the visual knows (binary search needs sorted numbers)
 - each `order` step has 5 to 9 lines
 - each `output` step has four options and exactly one correct option, and every option has its own `why` and its own text
 - no `extra` line in an `order` step is also a real line, or passes the tests in place of one
