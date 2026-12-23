@@ -41,7 +41,7 @@ src/
   features/       map, lesson, arcade, boss, genny, logbook, library, style-lab, rest, save
   runner/         host.ts (page side), frame.ts, worker.ts, protocol.ts
   detect/         rules/, detect.ts, worker.ts, watch.ts (page side)
-  domain/         progress, review, xp, unlock, contrast, save
+  domain/         progress (also which islands are open), review, xp, contrast, save
   ui/             components, icons, tokens.css.ts
 content/          see content-guide.md
 messages/en.ts

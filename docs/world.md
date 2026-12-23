@@ -31,6 +31,8 @@ A night-blue sea, scattered with islands. Each island looks like the thing it te
 | 18 | `memo-reef` | Memo Reef | Memoisation, dynamic programming | A grid of tiles that stay lit | 16 | 5 |
 | 19 | `bit-shoals` | Bit Shoals | Bits and masks | Stones above or below the water | 1 | 5 |
 
+The map takes the "Needs" column from `NEEDS` in `src/domain/progress.ts`, so change both. An island with no published lesson is never finished, so what needs it stays locked. In development, an island with a lesson is always open.
+
 These names and ids are approved. Ids are permanent once released, because saves refer to them. Display names can still change.
 
 Segment trees and other advanced topics wait for the interview track.

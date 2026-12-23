@@ -5,6 +5,7 @@ export const messages = {
   site: {
     name: 'Isles of N',
     description: 'Learn data structures and algorithms in TypeScript, one island at a time.',
+    start: 'Set sail',
   },
   shell: {
     skip: 'Skip to content',
@@ -15,8 +16,25 @@ export const messages = {
     library: 'Library',
     style: 'Style',
   },
+  map: {
+    islands: 'Islands',
+    progress: (finished: number, of: number) => `${finished}/${of}`,
+    // Read out after the island's name.
+    locked: 'locked',
+    empty: 'no lessons yet',
+    open: (finished: number, of: number) => `${finished} of ${count(of, 'lesson', 'lessons')} finished`,
+    opensAfter: (islands: readonly string[]) => `Locked. Finish ${new Intl.ListFormat('en-GB').format(islands)} to open it.`,
+    noLessons: 'This island is open, but it has no lessons yet.',
+    start: (lesson: string) => `Start: ${lesson}`,
+    goOn: (lesson: string) => `Continue: ${lesson}`,
+    again: (lesson: string) => `Play again: ${lesson}`,
+    lesson: (minutes: number, done: number, of: number) => `About ${count(minutes, 'minute', 'minutes')}. ${done} of ${count(of, 'step', 'steps')} finished.`,
+    lessonDone: 'Finished',
+  },
   lesson: {
     draft: 'Draft',
+    finished: (lesson: string) => `You finished “${lesson}”.`,
+    toMap: 'Back to the map',
     kinds: { learn: 'Learn', estimate: 'Estimate', predict: 'Predict', order: 'Order', explain: 'Explain', fix: 'Fix', build: 'Build' },
     next: (step: string) => `Next: ${step}`,
     // Only when a lesson has two steps of one kind.
@@ -178,7 +196,7 @@ export const messages = {
       'run:all-passed': ['ALL GREEN!', 'Every test passed. My ears are up!', 'Green from top to bottom!'],
       'boss:won': ['You broke the loop!'],
       'answer:wrong': ['Not that one. Want a hint?', 'Hmm, no. Try following one small example.', 'Not this time. The others are still open.'],
-      'island:locked': ['Locked for now. We’ll get there.'],
+      'island:locked': ['Locked for now. We’ll get there.', 'Not yet. My boat has opinions about the order.', 'That one can wait. I checked the lock twice.'],
       'detect:any': ['Did you just type `any`?! In MY sea?', 'An `any`! Quick, give it a real type.', '`any` again. He gets in everywhere.'],
       'detect:while-true': ['while (true)… you do have a way out, right?', 'A loop with no end. I’m holding on to something.', 'That loop needs a door. Is there a break?'],
       'detect:sort-no-comparator': ['sort() with no compare function. Bold.', 'sort() thinks 10 comes before 9. I warned it.', 'sort() is reading your numbers as words.'],
