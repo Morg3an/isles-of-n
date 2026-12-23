@@ -49,7 +49,7 @@ Shuffled lines to put back in order.
 
 - Lines can be dragged by mouse or touch, moved with up and down buttons, or moved by keyboard: focus a line, Space to lift, arrows to move, Space to drop, Escape to cancel.
 - 5 to 9 lines. Indentation is kept, because it is a fair clue.
-- **Only one order may be correct.** If two lines could swap and still work, list both orders in `alsoCorrect` or rewrite the lines. The content check runs every accepted order.
+- **Only one order may be correct.** If two lines could swap and still work, list both orders in `alsoCorrect` or rewrite the lines. Lines that differ only in their indent, such as two closing braces, may always swap. The content check runs every accepted order.
 - Checking marks each line and leaves correct ones in place. A mark goes away when its line moves.
 - Drag by mouse from anywhere on a line, or by finger from its dots, so the rest of the line still scrolls the page.
 - Later lessons may add one or two lines that do not belong. The player is told how many, and leaves them at the bottom.

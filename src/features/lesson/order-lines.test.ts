@@ -29,6 +29,10 @@ test('two equal lines can swap', () => {
   expect(mark([0, 3, 2, 1], ['a', '}', 'b', '}'])).toEqual([true, true, true, true]);
 });
 
+test('two braces that differ only in their indent can swap', () => {
+  expect(mark([0, 3, 2, 1], ['a', '  }', 'b', '}'])).toEqual([true, true, true, true]);
+});
+
 test('lines that do not belong go at the bottom, in any order', () => {
   expect(mark([0, 1, 3, 2], ['a', 'b'], [], ['x', 'y'])).toEqual([true, true, true, true]);
   expect(mark([0, 2, 1, 3], ['a', 'b'], [], ['x', 'y'])).toEqual([true, false, false, true]);

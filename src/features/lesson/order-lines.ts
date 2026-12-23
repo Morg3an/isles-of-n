@@ -22,8 +22,8 @@ export function moveLine(order: Order, from: number, to: number): Order {
 export function mark(order: Order, lines: readonly string[], alsoCorrect: readonly Order[] = [], extra: readonly string[] = []): readonly boolean[] {
   const all = [...lines, ...extra];
   const [first, ...others] = [lines.map((_, i) => i), ...alsoCorrect].map((accepted) =>
-    // Compared as text, because two equal lines can swap.
-    order.map((line, i) => (i < lines.length ? all[line] === all[accepted[i] ?? -1] : line >= lines.length)),
+    // Compared as text without the indent, because two closing braces can swap and the code still works.
+    order.map((line, i) => (i < lines.length ? all[line]?.trim() === all[accepted[i] ?? -1]?.trim() : line >= lines.length)),
   );
   const right = (marks: readonly boolean[]) => marks.filter(Boolean).length;
   return others.reduce((best, marks) => (right(marks) > right(best) ? marks : best), first ?? []);
