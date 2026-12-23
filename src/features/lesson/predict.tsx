@@ -1,4 +1,5 @@
 import * as z from 'zod/mini';
+import { tellGenny } from '@/features/genny';
 import { OptionButton, Panel } from '@/ui/kit';
 import type { Step } from '../../../content/types';
 import { messages } from '../../../messages/en';
@@ -36,6 +37,7 @@ function Output({ id, step, onDone }: StepProps<'predict'> & { step: Extract<Ste
                 onClick={() => {
                   setTried([...tried.filter((one) => one !== i), i]);
                   if (correct) onDone();
+                  else tellGenny('answer:wrong');
                 }}
               >
                 <code>{text}</code>

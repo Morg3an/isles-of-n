@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useGennyHint } from '@/features/genny';
 import { Button } from '@/ui/kit';
 import { messages } from '../../../messages/en';
 import * as css from './lesson.css';
@@ -6,6 +7,8 @@ import * as css from './lesson.css';
 /** Shows one more hint for each press. They cost nothing, so nothing is saved. */
 export function Hints({ hints }: { hints: readonly string[] }) {
   const [shown, setShown] = useState(0);
+  // Genny has the next one too. Once all are shown, she repeats the last.
+  useGennyHint(hints[Math.min(shown, hints.length - 1)] ?? messages.genny.noHint);
   const off = shown === hints.length;
   return (
     <>

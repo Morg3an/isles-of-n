@@ -1,6 +1,7 @@
 import { useRef, useState, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
 import * as z from 'zod/mini';
+import { tellGenny } from '@/features/genny';
 import { Button, Panel, Result } from '@/ui/kit';
 import type { Json, Step, VisualId } from '../../../content/types';
 import { messages } from '../../../messages/en';
@@ -63,6 +64,7 @@ export function Trace({ id, step, onDone }: StepProps<'predict'> & { step: Extra
     setMissing(empty >= 0);
     if (empty >= 0) return setActive(empty);
     save({ rows, checked: at + 1 });
+    if (!fields.every((_, field) => isRight(at, field))) tellGenny('answer:wrong');
     if (isLast) onDone();
   }
 

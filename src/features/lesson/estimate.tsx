@@ -1,4 +1,5 @@
 import * as z from 'zod/mini';
+import { tellGenny } from '@/features/genny';
 import { OptionButton, Panel } from '@/ui/kit';
 import type { Growth } from '../../../content/types';
 import { messages } from '../../../messages/en';
@@ -19,6 +20,7 @@ export function Estimate({ id, step, onDone }: StepProps<'estimate'>) {
   function pick(growth: Growth) {
     setTried([...tried.filter((one) => one !== growth), growth]);
     if (growth === step.answer) onDone();
+    else tellGenny('answer:wrong');
   }
 
   return (

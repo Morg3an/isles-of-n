@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import * as z from 'zod/mini';
 import { Icon } from '@/ui/icons/icon';
+import { tellGenny } from '@/features/genny';
 import { Button, IconButton, Panel, Result } from '@/ui/kit';
 import { messages } from '../../../messages/en';
 import type { StepProps } from './lesson-screen';
@@ -110,6 +111,7 @@ export function Order({ id, step, onDone }: StepProps<'order'>) {
     save({ order: [...order], checked: [...order] });
     setSaid('');
     if (mark(order, step.lines, step.alsoCorrect, step.extra).every(Boolean)) onDone();
+    else tellGenny('answer:wrong');
   }
 
   return (
