@@ -7,7 +7,6 @@ import type { Outcome, Result as TestResult } from '@/runner/protocol';
 import { Button, Panel, Result } from '@/ui/kit';
 import type { TestCase, VisualId } from '../../../content/types';
 import { messages } from '../../../messages/en';
-import { Code } from './code';
 import type { createEditor } from './editor';
 import { PLAYERS } from './learn';
 import type { StepProps } from './lesson-screen';
@@ -178,7 +177,7 @@ function Editor({ code, describedBy, onChange, onFull }: EditorProps) {
 
   return (
     <>
-      {state === 'loading' && <Code code={code} />}
+      {state === 'loading' && <pre className={css.waiting}>{code}</pre>}
       {state === 'failed' && (
         <textarea
           className={`${css.answer} ${css.plainEditor}`}

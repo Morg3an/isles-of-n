@@ -44,6 +44,9 @@ globalStyle(`${editor} .cm-content`, { minHeight: 160, padding: '12px 0', caretC
 globalStyle(`${editor} .cm-line`, { padding: '0 14px' });
 globalStyle(`${editor} .cm-focused`, { borderRadius: 14, outline: `3px solid ${colours.sun}`, outlineOffset: 3, boxShadow: `0 0 0 3px ${colours.sunInk}` });
 
+/** The code until the editor has loaded. Laid out the same, so the buttons under it do not move. */
+export const waiting = style([editor, { ...codeFont, minHeight: 160, margin: 0, padding: '12px 14px', lineHeight: 1.5, whiteSpace: 'break-spaces', overflowWrap: 'anywhere' }]);
+
 export const question = style({ padding: 0, fontSize: 20, fontWeight: 600 });
 
 export const options = style({ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 });

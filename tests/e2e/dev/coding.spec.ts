@@ -124,6 +124,31 @@ test('without the editor, a plain text box does the job', async ({ page }) => {
   await expect(main(page)).toContainText('2 of 4 tests did not pass.');
 });
 
+for (const width of [1280, 390]) {
+  test(`${width} px: the buttons stay where they are when the editor loads`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    let load = () => {};
+    const held = new Promise<void>((resolve) => (load = resolve));
+    await page.route(/codemirror|lesson_editor/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto('/island/lighthouse-point/sample');
+    const run = button(page, 'Run the tests');
+    const top = () => run.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+    // Before React is ready, a press does nothing.
+    await expect(async () => {
+      await page.getByRole('button', { name: /^Build/ }).click();
+      await expect(run).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await expect(editor(page)).toHaveCount(0);
+    const before = await top();
+    load();
+    await expect(editor(page)).toBeVisible();
+    expect(await top()).toBe(before);
+  });
+}
+
 test('Build opens the lesson’s visual beside the code', async ({ page }) => {
   await open(page, 'Build');
   await button(page, 'Watch the idea again').click();
