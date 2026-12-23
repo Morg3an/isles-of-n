@@ -33,6 +33,7 @@ export function LessonScreen({ path, title, steps }: { path: string; title: stri
   const [chosen, setChosen] = useState<string>();
   const section = useRef<HTMLElement>(null);
   const perch = usePerch(84);
+  const top = usePerch(88);
 
   const isDone = (step: Step) => `${path}/${step.id}` in finished;
   // Coming back opens the first step that is not finished.
@@ -62,12 +63,15 @@ export function LessonScreen({ path, title, steps }: { path: string; title: stri
 
   return (
     <>
-      <Steps
-        lesson={title}
-        steps={steps.map((one) => ({ id: one.id, label: label(one), done: isDone(one) }))}
-        current={step.id}
-        onSelect={setChosen}
-      />
+      {/* The free space beside the title, so she is there from the start. */}
+      <div ref={top}>
+        <Steps
+          lesson={title}
+          steps={steps.map((one) => ({ id: one.id, label: label(one), done: isDone(one) }))}
+          current={step.id}
+          onSelect={setChosen}
+        />
+      </div>
       <section
         ref={section}
         key={step.id}

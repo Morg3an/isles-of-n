@@ -24,6 +24,14 @@ test('a draft lesson opens in development, with a label', async ({ page }) => {
   await expect(page.getByText('Draft', { exact: true })).toBeVisible();
 });
 
+test('390 px: Genny is there when a lesson opens', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/island/lighthouse-point/halving');
+  // Players never see this label, and it takes the room she needs.
+  await page.addStyleTag({ content: 'h1 + div { display: none }' });
+  await expect(page.getByRole('button', { name: /^Genny/ })).toBeInViewport();
+});
+
 test('stepping by keyboard to the end finishes the step, and it is still finished after a reload', async ({ page }) => {
   await open(page);
   await expect(main(page)).toContainText('Look 1, from 2 to 91. The middle number is 23. That is too small');
