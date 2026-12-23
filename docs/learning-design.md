@@ -38,6 +38,7 @@ Two kinds. Each lesson uses at least one, and lessons about an algorithm should 
 - After each round the visual plays that step, and any wrong field shows the right value and the reason.
 - A round is right only if every field is right. A lesson has 3 to 5 rounds.
 - Values that do not apply have a "none" choice. For example, `mid` when the search has ended.
+- The step is finished after the last round, whatever the score. The player can start again.
 - Example for `[2, 5, 8, 12, 16, 23, 31]`, target 23: round 1 is lo 0, hi 6, mid 3; round 2 is lo 4, hi 6, mid 5, found.
 
 **Output.** What does this print? Four options. Best for TypeScript surprises, such as `[10, 9, 1].sort()`.
@@ -49,8 +50,9 @@ Shuffled lines to put back in order.
 - Lines can be dragged by mouse or touch, moved with up and down buttons, or moved by keyboard: focus a line, Space to lift, arrows to move, Space to drop, Escape to cancel.
 - 5 to 9 lines. Indentation is kept, because it is a fair clue.
 - **Only one order may be correct.** If two lines could swap and still work, list both orders in `alsoCorrect` or rewrite the lines. The content check runs every accepted order.
-- Checking marks each line and leaves correct ones in place.
-- Later lessons may add one or two lines that do not belong.
+- Checking marks each line and leaves correct ones in place. A mark goes away when its line moves.
+- Drag by mouse from anywhere on a line, or by finger from its dots, so the rest of the line still scrolls the page.
+- Later lessons may add one or two lines that do not belong. The player is told how many, and leaves them at the bottom.
 
 ### Explain
 

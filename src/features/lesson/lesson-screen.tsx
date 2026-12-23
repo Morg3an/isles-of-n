@@ -12,6 +12,8 @@ import { Explain } from './explain';
 import { Hints } from './hints';
 import { Learn } from './learn';
 import * as css from './lesson.css';
+import { Order } from './order';
+import { Predict } from './predict';
 
 /** What every step's screen gets. `id` is the step's place in a save, such as "lighthouse-point/halving/learn". */
 export interface StepProps<Kind extends Step['kind']> {
@@ -21,8 +23,8 @@ export interface StepProps<Kind extends Step['kind']> {
   onDone: () => void;
 }
 
-// Predict and Order are the next parts of task 010. Fix and Build are task 011.
-const READY: readonly Step['kind'][] = ['learn', 'estimate', 'explain'];
+// Fix and Build are task 011.
+const READY: readonly Step['kind'][] = ['learn', 'estimate', 'predict', 'order', 'explain'];
 
 /** One step at a time. `path` is the lesson's place in a save, such as "lighthouse-point/halving". */
 export function LessonScreen({ path, title, steps: all }: { path: string; title: string; steps: readonly Step[] }) {
@@ -36,6 +38,11 @@ export function LessonScreen({ path, title, steps: all }: { path: string; title:
   const step = steps.find((one) => one.id === chosen) ?? steps.find((one) => !isDone(one)) ?? steps[0];
   if (!step) return null;
   const next = steps[steps.indexOf(step) + 1];
+  const label = (one: Step) => {
+    const name = messages.lesson.kinds[one.kind];
+    const same = steps.filter(({ kind }) => kind === one.kind);
+    return same.length > 1 ? messages.lesson.numbered(name, same.indexOf(one) + 1) : name;
+  };
   const id = `${path}/${step.id}`;
   const shared = { id, done: isDone(step), onDone };
 
@@ -55,7 +62,7 @@ export function LessonScreen({ path, title, steps: all }: { path: string; title:
     <>
       <Steps
         lesson={title}
-        steps={steps.map((one) => ({ id: one.id, label: messages.lesson.kinds[one.kind], done: isDone(one) }))}
+        steps={steps.map((one) => ({ id: one.id, label: label(one), done: isDone(one) }))}
         current={step.id}
         onSelect={setChosen}
       />
@@ -63,20 +70,22 @@ export function LessonScreen({ path, title, steps: all }: { path: string; title:
         ref={section}
         key={step.id}
         tabIndex={-1}
-        aria-label={messages.lesson.kinds[step.kind]}
+        aria-label={label(step)}
         className={css.stack}
         // Stay on this step once it is in use, even if another tab finishes it.
         onFocusCapture={() => setChosen(step.id)}
       >
         {step.kind === 'learn' && <Learn step={step} {...shared} />}
         {step.kind === 'estimate' && <Estimate step={step} {...shared} />}
+        {step.kind === 'predict' && <Predict step={step} {...shared} />}
+        {step.kind === 'order' && <Order step={step} {...shared} />}
         {step.kind === 'explain' && <Explain step={step} {...shared} />}
         <Panel>
           <div className={css.stack}>
             <Hints hints={step.hints} />
             {shared.done && next && (
               <div className={css.row}>
-                <Button kind="main" onClick={() => goOn(next.id)}>{messages.lesson.next(messages.lesson.kinds[next.kind])}</Button>
+                <Button kind="main" onClick={() => goOn(next.id)}>{messages.lesson.next(label(next))}</Button>
               </div>
             )}
           </div>

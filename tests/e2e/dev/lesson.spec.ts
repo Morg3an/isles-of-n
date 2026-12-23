@@ -78,7 +78,7 @@ test('Estimate explains every option, and Next goes on by keyboard', async ({ pa
   await button(page, 'O(n)').press('Enter');
   await expect(main(page)).toContainText('O(n): That would need to visit every number.');
   await expect(button(page, 'O(n) Not this one')).toBeFocused();
-  await expect(button(page, 'Next: Explain')).toHaveCount(0);
+  await expect(button(page, 'Next: Predict 1')).toHaveCount(0);
 
   // Halfway: the wrong answer is still there after a reload, and Learn, which is not finished, opens first.
   await page.reload();
@@ -89,8 +89,194 @@ test('Estimate explains every option, and Next goes on by keyboard', async ({ pa
   await button(page, 'O(1)').press('Enter');
   await expect(main(page)).toContainText('O(1): It reads one place in the array');
   await expect(tab(page, 'Estimate, done')).toHaveAttribute('aria-current', 'step');
-  await button(page, 'Next: Explain').press('Enter');
-  await expect(page.getByRole('region', { name: 'Explain' })).toBeFocused();
+  await button(page, 'Next: Predict 1').press('Enter');
+  await expect(page.getByRole('region', { name: 'Predict 1' })).toBeFocused();
+});
+
+test('Predict: the output question explains each option, and comes back after a reload', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Predict 1').click();
+  await button(page, '[1,9,10]').click();
+  await expect(main(page)).toContainText('That is number order.');
+  await page.reload();
+  await tab(page, 'Predict 1').click();
+  await expect(button(page, '[1,9,10] Not this one')).toBeVisible();
+  await button(page, '[1,10,9]').press('Enter');
+  await expect(main(page)).toContainText('compares the values as text');
+  await expect(tab(page, 'Predict 1, done')).toBeVisible();
+});
+
+/** The step's own message. The page has one about saving, and the hints have one below. */
+const status = (page: Page) => main(page).getByRole('region', { name: /^(Predict|Order)/ }).getByRole('status').first();
+const field = (page: Page, name: string) => main(page).getByRole('textbox', { name });
+
+test('Predict: tap or type lo, mid and hi, see why a value was wrong, and carry on after a reload', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Predict 2').click();
+  await button(page, 'Check this round').click();
+  await expect(main(page)).toContainText('Fill in every value first.');
+
+  // By tapping. Each tap goes on to the next value.
+  await button(page, 'Put index 0 in lo. The number there is 2.').click();
+  await button(page, 'Put index 6 in hi. The number there is 31.').click();
+  await button(page, 'Put “none” in mid').click();
+  await expect(field(page, 'mid')).toHaveValue('none');
+  await expect(main(page)).not.toContainText('Look 1');
+  await button(page, 'Check this round').press('Enter');
+  await expect(status(page)).toHaveText('mid is 3. (0 + 6) / 2 is 3.');
+  await expect(main(page)).toContainText('Look 1, from 2 to 31. The middle number is 12.');
+  await expect(line(page)).toHaveText('    if (nums[mid] < target) lo = mid + 1;');
+  await expect(button(page, 'Next round')).toBeFocused();
+  await button(page, 'Next round').press('Enter');
+  await expect(page.getByRole('heading', { name: 'Round 2 of 3' })).toBeFocused();
+
+  // By typing, and halfway through a round.
+  await field(page, 'lo').fill('4');
+  await field(page, 'hi').fill('6');
+  await page.reload();
+  await tab(page, 'Predict 2').click();
+  await expect(page.getByRole('heading', { name: 'Round 2 of 3' })).toBeVisible();
+  await expect(field(page, 'lo')).toHaveValue('4');
+  await field(page, 'mid').fill('5');
+  await button(page, 'Check this round').click();
+  await expect(main(page)).toContainText('Every value is right.');
+  await button(page, 'Next round').click();
+  for (const name of ['lo', 'hi', 'mid']) await field(page, name).fill('6');
+  await button(page, 'Check this round').click();
+  await expect(main(page)).toContainText('You got 2 of 3 rounds right.');
+  await expect(tab(page, 'Predict 2, done')).toBeVisible();
+  await button(page, 'Start again').click();
+  await expect(field(page, 'lo')).toHaveValue('');
+});
+
+const code = (page: Page) => main(page).getByRole('listitem').locator('code');
+const orderLine = (page: Page, text: string) => main(page).getByRole('listitem').filter({ hasText: text }).locator('button[aria-pressed]');
+const placeOf = async (page: Page, text: string) => (await code(page).allTextContents()).indexOf(text);
+const SUM = [
+  'function sum(nums: number[]): number {',
+  '  let total = 0;',
+  '  for (const n of nums) {',
+  '    total += n;',
+  '  }',
+  '  return total;',
+  '}',
+];
+
+/** Lifts the line with the keyboard and moves it to a place. */
+async function carry(page: Page, from: number, to: number) {
+  const { keyboard } = page;
+  await main(page).locator('li button[aria-pressed]').nth(from).focus();
+  await keyboard.press('Space');
+  for (let i = from; i > to; i--) await keyboard.press('ArrowUp');
+  await keyboard.press('Space');
+}
+
+test('Order: by keyboard alone, with every move announced', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Order').click();
+  const before = await code(page).allTextContents();
+  const total = orderLine(page, 'let total');
+  const start = await placeOf(page, SUM[1] ?? '');
+
+  await total.press('ArrowUp');
+  expect(await code(page).allTextContents()).toEqual(before);
+  await total.press('Space');
+  await expect(status(page)).toHaveText(`Lifted from place ${start + 1} of 7.`);
+  await page.keyboard.press(start > 0 ? 'ArrowUp' : 'ArrowDown');
+  await expect(status(page)).toHaveText(`Moved to place ${start > 0 ? start : 2} of 7.`);
+  await expect(total).toBeFocused();
+  await expect(total).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(status(page)).toHaveText(`Back at place ${start + 1} of 7.`);
+  expect(await code(page).allTextContents()).toEqual(before);
+
+  await button(page, 'Check the order').press('Enter');
+  await expect(status(page)).toContainText('in the wrong place');
+  await expect(tab(page, 'Order, done')).toHaveCount(0);
+  for (const [place, text] of SUM.entries()) {
+    const from = (await code(page).allTextContents()).indexOf(text, place);
+    await carry(page, from, place);
+  }
+  await expect(code(page)).toHaveText(SUM, { useInnerText: false });
+  await button(page, 'Check the order').press('Enter');
+  await expect(status(page)).toHaveText('That order works.');
+  await expect(main(page).getByText('Right place')).toHaveCount(7);
+  await expect(tab(page, 'Order, done')).toBeVisible();
+});
+
+test('Order: arrow buttons move a line, and the order comes back after a reload', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Order').click();
+  const before = await code(page).allTextContents();
+  await main(page).getByRole('button', { name: /^Move down/ }).first().click();
+  const after = [before[1], before[0], ...before.slice(2)];
+  await expect.poll(() => code(page).allTextContents()).toEqual(after);
+  await expect(main(page).getByRole('button', { name: /^Move up/ }).first()).toBeDisabled();
+  await page.reload();
+  await tab(page, 'Order').click();
+  await expect.poll(() => code(page).allTextContents()).toEqual(after);
+});
+
+test('Order: a mouse drags a line, and a click does not lift it', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Order').click();
+  const before = await code(page).allTextContents();
+  const rows = main(page).getByRole('listitem').locator('button[aria-pressed]');
+  await rows.first().click();
+  await expect(rows.first()).toHaveAttribute('aria-pressed', 'false');
+  const [from, to] = [await rows.first().boundingBox(), await rows.nth(2).boundingBox()];
+  if (!from || !to) throw new Error('no lines');
+  await page.mouse.move(from.x + 60, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 60, to.y + 24, { steps: 5 });
+  // Nothing is saved until it is let go.
+  expect(await code(page).allTextContents()).toEqual(before);
+  await page.mouse.up();
+  await expect.poll(() => code(page).allTextContents()).toEqual([before[1], before[2], before[0], ...before.slice(3)]);
+});
+
+test.describe('with a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
+
+  test('Order: a finger on the dots drags a line', async ({ page }) => {
+    await open(page);
+    await tab(page, 'Order').click();
+    const before = await code(page).allTextContents();
+    const dots = main(page).getByRole('listitem').locator('button[aria-pressed] svg:first-child');
+    await dots.first().scrollIntoViewIfNeeded();
+    const [from, to] = [await dots.first().boundingBox(), await dots.nth(1).boundingBox()];
+    if (!from || !to) throw new Error('no lines');
+    // Real touch events, so the browser decides whether this is a scroll.
+    const finger = await page.context().newCDPSession(page);
+    const x = from.x + from.width / 2;
+    const touch = (type: 'touchStart' | 'touchMove', y: number) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x, y }] });
+    await touch('touchStart', from.y + 8);
+    for (let i = 1; i <= 8; i++) await touch('touchMove', from.y + 8 + ((to.y + 20 - from.y) * i) / 8);
+    await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await expect.poll(() => code(page).allTextContents()).toEqual([before[1], before[0], ...before.slice(2)]);
+  });
+});
+
+test('drafts with impossible values open as if they were new', async ({ page }) => {
+  await open(page);
+  for (let i = 0; i < 3; i++) await button(page, 'Step').click();
+  await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('isles-of-n') ?? '');
+    const drafts = {
+      'lighthouse-point/sample/predict-output': '[99,-1,0.5]',
+      'lighthouse-point/sample/predict-trace': JSON.stringify({ rows: Array.from({ length: 50 }, () => ['<b>x</b>']), checked: -7 }),
+      'lighthouse-point/sample/order': JSON.stringify({ order: [0, 0, 99], checked: [-1] }),
+    };
+    localStorage.setItem('isles-of-n', JSON.stringify({ ...save, drafts }));
+  });
+  await page.reload();
+  await tab(page, 'Predict 1').click();
+  await expect(button(page, '[1,10,9]')).toBeVisible();
+  await tab(page, 'Predict 2').click();
+  await expect(page.getByRole('heading', { name: 'Round 3 of 3' })).toBeVisible();
+  await expect(field(page, 'lo')).toHaveValue('<b>x</b>');
+  await tab(page, 'Order').click();
+  await expect(code(page)).toHaveCount(7);
 });
 
 test('Explain: write, compare, mark yourself, and find it all again after a reload', async ({ page }) => {
@@ -155,13 +341,20 @@ for (const width of [1280, 390, 360]) {
   test(`${width} px: every step fits, with big targets and no axe problems`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
-    for (const name of ['Learn', 'Estimate', 'Explain']) {
+    for (const name of ['Learn', 'Estimate', 'Predict 1', 'Predict 2', 'Order', 'Explain']) {
       await tab(page, name).click();
       if (name === 'Learn') {
         await button(page, 'Step').click();
       } else if (name === 'Estimate') {
         await button(page, 'O(n)').click();
         await button(page, 'O(1)').click();
+      } else if (name === 'Predict 1') {
+        await button(page, '[9,10,1]').click();
+      } else if (name === 'Predict 2') {
+        for (const value of ['lo', 'hi', 'mid']) await field(page, value).fill('0');
+        await button(page, 'Check this round').click();
+      } else if (name === 'Order') {
+        await button(page, 'Check the order').click();
       } else {
         await page.getByRole('textbox').fill('One look tells you which half to drop.');
         await button(page, 'Compare with the model answer').click();
