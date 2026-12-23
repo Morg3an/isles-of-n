@@ -6,7 +6,7 @@ import type { Island, Lesson, Step } from '../content/types';
 import { checkContent } from './content-checks';
 
 const FILE = 'content/en/lighthouse-point/sample.lesson.ts';
-const check = (island: Partial<Island>, files = [FILE]) => checkContent([{ ...lighthousePoint, ...island }], files);
+const check = (island: Partial<Island>, files = [FILE]) => checkContent([{ ...lighthousePoint, lessons: [sample], ...island }], files);
 
 /** The sample lesson with one step changed. */
 function broken(id: string, change: object): string[] {

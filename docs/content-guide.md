@@ -9,7 +9,7 @@ content/
   types.ts
   published.ts           what pages read: leaves drafts out of production
   en/
-    islands.ts
+    islands.ts             every island on the map, in the order of world.md
     lighthouse-point/
       island.ts            lessons, order, review status
       halving.lesson.ts    one lesson: six steps
