@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { colours } from '@/ui/tokens.css';
 
 export const columns = style({
@@ -29,6 +29,21 @@ export const line = style({
   selectors: { '&[aria-current]': { borderColor: colours.sunEdge, background: colours.sun, color: colours.sunInk } },
 });
 
+const codeFont = { fontFamily: 'var(--font-code)', fontVariantLigatures: 'none' };
+
+export const syntax = styleVariants(
+  { keyword: colours.keyword, type: colours.type, number: colours.number, string: colours.string, comment: colours.comment },
+  (color) => ({ color }),
+);
+
+// Below 16px, an iPhone zooms the page in when the editor gets the keyboard.
+export const editor = style({ borderRadius: 14, background: colours.codeBackground, fontSize: 16 });
+// CodeMirror puts its own styles first on the page, so these win.
+globalStyle(`${editor} .cm-scroller`, { ...codeFont, lineHeight: 1.5 });
+globalStyle(`${editor} .cm-content`, { minHeight: 160, padding: '12px 0', caretColor: colours.ink });
+globalStyle(`${editor} .cm-line`, { padding: '0 14px' });
+globalStyle(`${editor} .cm-focused`, { borderRadius: 14, outline: `3px solid ${colours.sun}`, outlineOffset: 3, boxShadow: `0 0 0 3px ${colours.sunInk}` });
+
 export const question = style({ padding: 0, fontSize: 20, fontWeight: 600 });
 
 export const options = style({ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 });
@@ -49,6 +64,8 @@ export const answer = style({
   background: colours.codeBackground,
   color: colours.ink,
 });
+
+export const plainEditor = style({ ...codeFont, minHeight: 300 });
 
 export const points = style({ minWidth: 0, margin: 0, padding: 0, border: 0 });
 
@@ -108,3 +125,7 @@ export const lineText = style({ whiteSpace: 'pre-wrap', fontSize: 15 });
 
 // A dragged line's arrow buttons would cover those of the lines it passes.
 globalStyle(`${lines}[data-dragging] [data-held] > ${lineButton} ~ button`, { visibility: 'hidden' });
+
+export const test = style({ display: 'grid', justifyItems: 'start', gap: 4, padding: '10px 14px', borderRadius: 14, background: colours.codeBackground, fontSize: 15 });
+
+export const logs = style({ width: '100%', maxHeight: 160, margin: 0, overflow: 'auto', whiteSpace: 'pre-wrap' });
