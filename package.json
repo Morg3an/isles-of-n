@@ -20,6 +20,11 @@
     "test:e2e": "bun run build && playwright test"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@lezer/highlight": "1.2.5",
     "@lezer/javascript": "1.5.8",
     "@vanilla-extract/css": "1.21.3",
     "next": "16.5.1",
