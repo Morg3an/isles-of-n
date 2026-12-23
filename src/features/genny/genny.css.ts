@@ -4,7 +4,9 @@ import { SHOWS } from './places';
 
 const percent = (part: number) => `${part * 100}%`;
 
+// `places.ts` sets the real position. Until she has a place, she must not take up room on the page.
 export const genny = style({
+  position: 'fixed',
   top: 0,
   left: 0,
   width: 104,
@@ -58,6 +60,7 @@ export const art = style({
 });
 
 export const bubble = style({
+  position: 'fixed',
   top: 0,
   left: 0,
   zIndex: 1,

@@ -35,6 +35,16 @@ const gaps = (page: Page) =>
     });
   });
 
+test('takes no room on the page while there is no free place for her', async ({ page }) => {
+  // Too low for her to fit anywhere.
+  await page.setViewportSize({ width: 1280, height: 90 });
+  await page.goto('/dev/styles');
+  await expect(body(page)).toHaveAttribute('data-pose', 'up');
+  await expect(body(page)).toHaveAttribute('data-away');
+  // Any height here goes when she finds a place, and the page jumps.
+  expect(await body(page).locator('..').evaluate((el) => el.clientHeight)).toBe(0);
+});
+
 test('sulks behind the panel with only her ears showing, and is back after six seconds', async ({ page }) => {
   await open(page);
   await sulk(page);
