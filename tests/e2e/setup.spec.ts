@@ -1,5 +1,5 @@
 import { globSync, readFileSync } from 'node:fs';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Request } from '@playwright/test';
 
 // Written out in full, not imported, so a change to the policy has to be made twice on purpose.
 const CSP =
@@ -32,10 +32,27 @@ test('development pages are not on the real site', async ({ request }) => {
   expect((await request.get('/dev/player')).status()).toBe(404);
 });
 
+// The lesson pages are the ones in the build, so each is checked from the day it is published.
+const lessons = globSync('.next/server/app/island/*/*.html').map((file) => file.slice('.next/server/app'.length, -'.html'.length));
+for (const path of ['/', '/map', ...lessons]) {
+  test(`${path} sends at most 200 KB of compressed JavaScript`, async ({ page }) => {
+    const scripts: Request[] = [];
+    page.on('requestfinished', (request) => {
+      if (request.resourceType() === 'script') scripts.push(request);
+    });
+    await page.goto(path);
+    // Anything the page asks for once it runs counts too.
+    await page.waitForTimeout(2_000);
+    const sizes = await Promise.all(scripts.map(async (request) => (await request.sizes()).responseBodySize));
+    expect(sizes.length).toBeGreaterThan(3);
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(200 * 1024);
+  });
+}
+
 test('draft lessons are not on the real site', async ({ request }) => {
   expect((await request.get('/island/lighthouse-point/sample')).status()).toBe(404);
   // Everything a browser can ask for: scripts, and the pages built ahead of time.
   const files = globSync('.next/{static,server/app}/**/*.{js,html,rsc,json}').filter((file) => !/server\/app\/.*\.js$/.test(file));
   expect(files.length).toBeGreaterThan(10);
-  expect(files.filter((file) => readFileSync(file, 'utf8').includes('Sample lesson'))).toEqual([]);
+  expect(files.filter((file) => /Sample lesson|Find a number by halving/.test(readFileSync(file, 'utf8')))).toEqual([]);
 });

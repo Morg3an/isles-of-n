@@ -19,8 +19,9 @@ Tests let an agent prove its own work, and let Morgan review results rather than
 - **Detection:** for each rule, code it must catch and code it must ignore. `any` in a comment, a string and `company` must all be ignored.
 - **Saves:** a good file, a cut-off file, an oversized file, unknown keys, `__proto__`, and one real save from every older version.
 - **Genny:** no repeated lines, and a hint is available while she sulks.
-- **Journeys:** finish a lesson, reload and find it still finished, by mouse and again by keyboard only.
-- **Shared parts:** `tests/e2e/dev/` tests `/dev/styles`, which production does not have, so it uses the development server on port 3000. Yours is reused if it is running. `warm-up.ts` runs first and opens every page those tests use, because building a page can make open pages reload. Add new pages to it.
+- **Journeys:** from the title screen, finish a lesson, reload and find it still finished: by mouse, by touch, and by keyboard only.
+- **Size:** no page sends more than 200 KB of compressed JavaScript before the editor loads. Published lessons are added by themselves.
+- **Shared parts:** `tests/e2e/dev/` tests `/dev/styles` and draft lessons, which production does not have, so it uses the development server on port 3000. Yours is reused if it is running. `warm-up.ts` runs first and opens every page those tests use, because building a page can make open pages reload. Add new pages to it.
 - **Accessibility:** an automated axe check on every screen. It finds only some problems, so also try each new screen by keyboard.
 
 ## What to avoid

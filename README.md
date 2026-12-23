@@ -6,7 +6,7 @@ Learn data structures and algorithms in TypeScript, one island at a time.
 
 Isles of N is a browser game for beginners. Each island is a topic shaped like its data structure. You watch an idea move, answer a mix of challenges, write code that runs in your browser, and fight a boss who never reaches his exit condition. Genny, your guide, reads your code and has opinions about it.
 
-**Status:** early development. The pictures come from a prototype, and there is nothing to play yet. See the [roadmap](docs/roadmap.md).
+**Status:** early development. The pictures come from a prototype. The map is here, and the first lesson is a draft you can play with `bun run dev`. See the [roadmap](docs/roadmap.md).
 
 ## Principles
 
