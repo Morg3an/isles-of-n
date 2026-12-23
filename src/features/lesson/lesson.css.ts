@@ -55,3 +55,56 @@ export const points = style({ minWidth: 0, margin: 0, padding: 0, border: 0 });
 export const point = style({ display: 'flex', alignItems: 'center', gap: 12, minHeight: 46, cursor: 'pointer' });
 
 export const tick = style({ flex: 'none', width: 22, height: 22, margin: 0, accentColor: colours.sun });
+
+export const fields = style({ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', alignItems: 'start', gap: 10 });
+
+export const field = style({ display: 'grid', gap: 4, fontFamily: 'var(--font-code)' });
+
+export const value = style({
+  width: '100%',
+  minHeight: 46,
+  padding: '0 12px',
+  border: `2px solid ${colours.soft}`,
+  borderRadius: 14,
+  background: colours.codeBackground,
+  color: colours.ink,
+  // The field that a tapped number goes into.
+  selectors: { '&[data-active]': { borderColor: colours.sunEdge, borderStyle: 'dashed' } },
+});
+
+export const lines = style({ display: 'grid', gap: 6, margin: 0, padding: 0, listStyle: 'none' });
+
+export const lineRow = style({
+  position: 'relative',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto auto',
+  alignItems: 'center',
+  gap: 6,
+  // Only while a line is dragged. After the drop the lines are really in their new places, and must not slide there again.
+  selectors: { [`${lines}[data-dragging] &`]: { transition: 'transform 150ms' }, [`${lines}[data-dragging] &[data-held]`]: { zIndex: 1, transition: 'none' } },
+});
+
+export const lineButton = style({
+  display: 'grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr)',
+  alignItems: 'center',
+  gap: 8,
+  width: '100%',
+  minHeight: 46,
+  padding: '4px 10px 4px 0',
+  border: `2px solid ${colours.soft}`,
+  borderRadius: 14,
+  background: colours.codeBackground,
+  color: colours.ink,
+  textAlign: 'left',
+  cursor: 'grab',
+  selectors: { '[data-held] > &': { borderColor: colours.sunEdge, background: colours.sun, color: colours.sunInk } },
+});
+
+// A finger on the dots drags. Anywhere else it scrolls the page.
+export const grip = style({ display: 'grid', placeItems: 'center', alignSelf: 'stretch', width: 34, touchAction: 'none' });
+
+export const lineText = style({ whiteSpace: 'pre-wrap', fontSize: 15 });
+
+// A dragged line's arrow buttons would cover those of the lines it passes.
+globalStyle(`${lines}[data-dragging] [data-held] > ${lineButton} ~ button`, { visibility: 'hidden' });

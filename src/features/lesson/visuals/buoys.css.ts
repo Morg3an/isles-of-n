@@ -27,6 +27,7 @@ export const buoy = style({
   cursor: 'pointer',
   transition: 'transform 300ms cubic-bezier(0.3, 1.5, 0.5, 1)',
   selectors: {
+    '&:disabled': { cursor: 'default' },
     '&[data-out]': { borderStyle: 'dashed', borderColor: colours.soft, background: 'transparent', color: colours.soft },
     '&[data-mid]': { borderColor: colours.sunEdge, background: colours.sun, color: colours.sunInk, transform: 'translateY(-8px)' },
   },
