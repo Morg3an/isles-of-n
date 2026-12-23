@@ -20,17 +20,31 @@ export function Button({ kind = 'quiet', icon, children, ...rest }: NativeButton
   );
 }
 
+/** A button with only a picture, so it needs a `label`. */
+export function IconButton({ icon, label, ...rest }: Omit<NativeButton, 'children'> & { icon: IconName; label: string }) {
+  return (
+    <button type="button" className={css.iconButton} aria-label={label} {...rest}>
+      <Icon name={icon} />
+    </button>
+  );
+}
+
+/** Right or wrong, as an icon, a word and a colour. */
+export function Result({ result, children = messages.option[result] }: { result: 'right' | 'wrong'; children?: ReactNode }) {
+  return (
+    <span className={css.result[result]}>
+      <Icon name={result} />
+      {children}
+    </span>
+  );
+}
+
 /** One answer to a question. `result` appears once the player has chosen. */
 export function OptionButton({ result, children, ...rest }: NativeButton & { result?: 'right' | 'wrong' }) {
   return (
     <button type="button" className={css.option} {...rest}>
       {children}
-      {result && (
-        <span className={css.result[result]}>
-          <Icon name={result} />
-          {messages.option[result]}
-        </span>
-      )}
+      {result && <Result result={result} />}
     </button>
   );
 }
