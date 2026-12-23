@@ -3,10 +3,12 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { finishStep } from '@/domain/save';
+import { Genny, usePerch } from '@/features/genny';
 import { updateSave, useSave } from '@/features/save';
 import { Button, Panel, Steps } from '@/ui/kit';
 import type { Step } from '../../../content/types';
 import { messages } from '../../../messages/en';
+import { Coding } from './coding';
 import { Estimate } from './estimate';
 import { Explain } from './explain';
 import { Hints } from './hints';
@@ -23,16 +25,13 @@ export interface StepProps<Kind extends Step['kind']> {
   onDone: () => void;
 }
 
-// Fix and Build are task 011.
-const READY: readonly Step['kind'][] = ['learn', 'estimate', 'predict', 'order', 'explain'];
-
 /** One step at a time. `path` is the lesson's place in a save, such as "lighthouse-point/halving". */
-export function LessonScreen({ path, title, steps: all }: { path: string; title: string; steps: readonly Step[] }) {
-  const finished = useSave().save.steps;
+export function LessonScreen({ path, title, steps }: { path: string; title: string; steps: readonly Step[] }) {
+  const { steps: finished, settings } = useSave().save;
   const [chosen, setChosen] = useState<string>();
   const section = useRef<HTMLElement>(null);
+  const perch = usePerch(84);
 
-  const steps = all.filter(({ kind }) => READY.includes(kind));
   const isDone = (step: Step) => `${path}/${step.id}` in finished;
   // Coming back opens the first step that is not finished.
   const step = steps.find((one) => one.id === chosen) ?? steps.find((one) => !isDone(one)) ?? steps[0];
@@ -80,7 +79,10 @@ export function LessonScreen({ path, title, steps: all }: { path: string; title:
         {step.kind === 'predict' && <Predict step={step} {...shared} />}
         {step.kind === 'order' && <Order step={step} {...shared} />}
         {step.kind === 'explain' && <Explain step={step} {...shared} />}
-        <Panel>
+        {(step.kind === 'fix' || step.kind === 'build') && (
+          <Coding step={step} {...shared} visual={step.kind === 'build' ? steps.find((one) => one.kind === 'learn')?.visual : undefined} />
+        )}
+        <Panel ref={perch}>
           <div className={css.stack}>
             <Hints hints={step.hints} />
             {shared.done && next && (
@@ -91,6 +93,7 @@ export function LessonScreen({ path, title, steps: all }: { path: string; title:
           </div>
         </Panel>
       </section>
+      <Genny setting={settings.genny} />
     </>
   );
 }

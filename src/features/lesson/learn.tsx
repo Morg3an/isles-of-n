@@ -6,7 +6,7 @@ import * as css from './lesson.css';
 import { Player } from './player';
 import { binarySearch } from './visuals/binary-search';
 
-const PLAYERS: Record<VisualId, (onEnd: () => void) => ReactNode> = {
+export const PLAYERS: Record<VisualId, (onEnd?: () => void) => ReactNode> = {
   'binary-search': (onEnd) => <Player visual={binarySearch} onEnd={onEnd} />,
 };
 

@@ -107,6 +107,41 @@ console.log(nums.sort());`,
       hints: ['Follow the code by hand with one negative number.', 'What is the starting value compared with?'],
     },
     {
+      id: 'fix-loop',
+      kind: 'fix',
+      prompt: 'This search is broken. For some numbers it never stops.',
+      entry: 'search',
+      starter: `function search(nums: number[], target: number): number {
+  let lo = 0;
+  let hi = nums.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[mid] < target) lo = mid;
+    else hi = mid - 1;
+  }
+  return -1;
+}`,
+      solution: `function search(nums: number[], target: number): number {
+  let lo = 0;
+  let hi = nums.length - 1;
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (nums[mid] === target) return mid;
+    if (nums[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1;
+}`,
+      tests: [
+        { args: [[1, 3, 5, 7, 9], 5], expected: 2 },
+        { args: [[1, 3, 5, 7, 9], 9], expected: 4 },
+        { args: [[1, 3, 5, 7, 9], 4], expected: -1, note: '4 is not there' },
+        { args: [[], 1], expected: -1 },
+      ],
+      hints: ['Follow lo and hi by hand while it looks for 9.', 'When only two numbers are left, does the part being searched get smaller?'],
+    },
+    {
       id: 'build',
       kind: 'build',
       prompt: 'Count how many numbers are even.',
