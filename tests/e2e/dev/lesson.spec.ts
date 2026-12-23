@@ -69,6 +69,24 @@ test('Play moves by itself, Pause stops it, and tapping a number searches for it
   await expect(main(page)).toContainText('Look 1');
 });
 
+test('the search for the first match goes on after a match, in Learn and in Predict', async ({ page }) => {
+  await open(page, '/island/lighthouse-point/first-match');
+  await button(page, 'Step').click();
+  await expect(main(page)).toContainText('The middle number is 23. That is a match. Remember its index, then keep looking before it.');
+  await expect(line(page)).toHaveText('      if (nums[mid] === target) first = mid;');
+  for (let i = 0; i < 2; i++) await button(page, 'Step').click();
+  await expect(main(page)).toContainText('The first 23 is at index 6.');
+  await expect(main(page)).toContainText('Checking one by one from the start takes 7 looks. Halving took 3.');
+
+  await page.getByRole('navigation').getByRole('button', { name: /^Predict/ }).click();
+  for (const [i, values] of [['0', '6', '3'], ['0', '3', '1']].entries()) {
+    for (const [at, name] of ['lo', 'hi', 'mid'].entries()) await main(page).getByRole('textbox', { name }).fill(values[at] ?? '');
+    await button(page, 'Check this round').click();
+    if (i === 0) await button(page, 'Next round').click();
+  }
+  await expect(main(page)).toContainText('hi is 2. 9 was a match, but there may be an earlier one, so hi moved to the index before it.');
+});
+
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Steps in Sample lesson' }).getByRole('button', { name });
 
 test('Estimate explains every option, and Next goes on by keyboard', async ({ page }) => {

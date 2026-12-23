@@ -93,7 +93,7 @@ for (const [way, { go, press }] of Object.entries(WAYS)) {
 
       for (const again of [false, true]) {
         if (again) await page.reload();
-        await expect(island(page, 'Lighthouse Point')).toHaveAccessibleName('Lighthouse Point 1 of 2 lessons finished');
+        await expect(island(page, 'Lighthouse Point')).toHaveAccessibleName('Lighthouse Point 1 of 3 lessons finished');
         await expect(link(page, `Play again: ${halving.title}`)).toBeVisible();
       }
     });

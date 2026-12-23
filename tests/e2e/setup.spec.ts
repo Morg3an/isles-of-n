@@ -54,5 +54,5 @@ test('draft lessons are not on the real site', async ({ request }) => {
   // Everything a browser can ask for: scripts, and the pages built ahead of time.
   const files = globSync('.next/{static,server/app}/**/*.{js,html,rsc,json}').filter((file) => !/server\/app\/.*\.js$/.test(file));
   expect(files.length).toBeGreaterThan(10);
-  expect(files.filter((file) => /Sample lesson|Find a number by halving/.test(readFileSync(file, 'utf8')))).toEqual([]);
+  expect(files.filter((file) => /Sample lesson|Find a number by halving|Find the first of many/.test(readFileSync(file, 'utf8')))).toEqual([]);
 });

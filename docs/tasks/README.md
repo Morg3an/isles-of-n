@@ -18,6 +18,7 @@ One file per task, one task per session. The status lives in the task file, so t
 | [010](010-lesson-steps.md) | Estimate, Predict, Order and Explain | 005, 008, 009 |
 | [011](011-coding-step.md) | The Fix step | 006, 007, 008, 010 |
 | [012](012-map-and-first-lesson.md) | The map and the first full lesson | 004, 010, 011 |
+| [013](013-first-match-lesson.md) | The second Lighthouse Point lesson | 012 |
 
 Tasks 002, 005 and 006 can start as soon as 001 is done.
 
