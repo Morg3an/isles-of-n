@@ -60,6 +60,7 @@ test.each<[string, string, object, string]>([
   ['a blank reason', 'estimate', { why: { 'O(1)': ' ' } }, 'the answer O(1) has no "why"'],
   ['three growth options', 'estimate', { why: { 'O(1)': 'a', 'O(n)': 'b', 'O(n²)': 'c' } }, 'needs four options'],
   ['a wrong output answer', 'predict-output', { options: [{ ...right, text: '[1]' }, ...wrong] }, 'says "[1]", but the code prints "[1,10,9]"'],
+  ['two output options', 'predict-output', { options: [right, ...wrong].slice(0, 2) }, 'needs four options, but has 2'],
   ['no correct option', 'predict-output', { options: wrong }, 'needs exactly one correct option, but has 0'],
   ['two correct options', 'predict-output', { options: [right, right] }, 'needs exactly one correct option, but has 2'],
   ['the same option twice', 'predict-output', { options: [right, { text: '[1,10,9]', why: 'b' }] }, 'two options have the same text'],
@@ -70,6 +71,14 @@ test.each<[string, string, object, string]>([
   ['an extra line that is a real line', 'order', { extra: ['let total = 0;'] }, 'the extra line "let total = 0;" is also a real line'],
   ['an extra line that works too', 'order', { extra: ['    total = total + n;'] }, 'the extra line "total = total + n;" also works in place of a real line'],
   ['an extra line too long for a phone', 'order', { extra: ['x'.repeat(61)] }, 'the extra line has a line over 60'],
+  ['four lines to order', 'order', { ...ORDER, lines: ORDER.lines.slice(2) }, 'needs 5 to 9 lines, but has 4'],
+  ['ten lines to order', 'order', { ...ORDER, lines: [...ORDER.lines, '', '', '', ''] }, 'needs 5 to 9 lines, but has 10'],
+  ['two rounds', 'predict-trace', { rounds: 2 }, 'needs 3 to 5 rounds, but has 2'],
+  ['six rounds', 'predict-trace', { rounds: 6 }, 'needs 3 to 5 rounds, but has 6'],
+  ['more rounds than the search has', 'predict-trace', { rounds: 4 }, 'asks for 4 rounds, but the search ends after 3'],
+  ['an unknown field', 'predict-trace', { fields: ['lo', 'middle'] }, 'the visual has no field "middle"'],
+  ['no fields', 'predict-trace', { fields: [] }, 'has no fields to fill in'],
+  ['input the visual cannot read', 'predict-trace', { input: [1, 2, 3] }, 'the visual cannot read this input'],
   ['a listed order with a missing line', 'order', { ...ORDER, alsoCorrect: [[0, 1, 9]] }, 'must use every line number from 0 to 5 once'],
 ])('refuses %s, naming the file and step', (_, id, change, problem) => {
   const found = broken(id, change);

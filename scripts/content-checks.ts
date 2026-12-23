@@ -1,12 +1,14 @@
 import { isDeepStrictEqual } from 'node:util';
 import ts from 'typescript';
 import type { Island, Lesson, Step, TestCase } from '../content/types';
+import { ROUNDS, type Round } from '../src/features/lesson/visuals/rounds';
 import type { Outcome } from '../src/runner/protocol';
 import { runInNode } from './run-in-node';
 
 type CodeStep = Extract<Step, { kind: 'fix' | 'build' }>;
 type OrderStep = Extract<Step, { kind: 'order' }>;
 type OutputStep = Extract<Step, { mode: 'output' }>;
+type TraceStep = Extract<Step, { mode: 'trace' }>;
 type Report = (problem: string) => void;
 /** Code to compile. `where` is its lesson and step. */
 interface Program { where: string; what: 'solution' | 'starter' | 'unfinished starter' | 'example'; code: string }
@@ -58,6 +60,8 @@ export function checkContent(islands: readonly Island[], files: readonly string[
         } else if (step.kind === 'predict' && step.mode === 'output') {
           checkOutput(step, report);
           compile('example', step.code);
+        } else if (step.kind === 'predict' && step.mode === 'trace') {
+          checkTrace(step, report);
         } else if (step.kind === 'explain') {
           if (!step.model.trim()) report('needs a model answer');
           if (step.points.length < 2 || step.points.length > 4 || step.points.some((point) => !point.trim())) report('needs 2 to 4 points, none of them blank');
@@ -156,6 +160,7 @@ function orderFailure(code: string, entry: string, tests: readonly TestCase[]): 
 }
 
 function checkOrder({ entry, lines, tests, alsoCorrect = [], extra = [] }: OrderStep, report: Report) {
+  if (lines.length < 5 || lines.length > 9) report(`needs 5 to 9 lines, but has ${lines.length}`);
   if (tests.length === 0) return report('has no tests');
   for (const line of extra) {
     if (lines.map(squash).includes(squash(line))) report(`the extra line "${line.trim()}" is also a real line`);
@@ -184,6 +189,7 @@ function checkOrder({ entry, lines, tests, alsoCorrect = [], extra = [] }: Order
 }
 
 function checkOutput({ code, options }: OutputStep, report: Report) {
+  if (options.length !== 4) report(`needs four options, but has ${options.length}`);
   const correct = options.filter((option) => option.correct);
   if (correct.length !== 1) report(`needs exactly one correct option, but has ${correct.length}`);
   if (new Set(options.map((option) => option.text.trim())).size < options.length) report('two options have the same text');
@@ -194,6 +200,19 @@ function checkOutput({ code, options }: OutputStep, report: Report) {
   if (outcome.kind !== 'returned') return report(`the code ${describe(outcome)}`);
   const printed = logs.join('\n');
   for (const { text } of correct) if (text !== printed) report(`the correct option says "${text}", but the code prints "${printed}"`);
+}
+
+function checkTrace({ visual, input, fields, rounds }: TraceStep, report: Report) {
+  if (rounds < 3 || rounds > 5) report(`needs 3 to 5 rounds, but has ${rounds}`);
+  if (fields.length === 0) report('has no fields to fill in');
+  let all: readonly Round[];
+  try {
+    all = ROUNDS[visual](input);
+  } catch {
+    return report('the visual cannot read this input');
+  }
+  if (rounds > all.length) report(`asks for ${rounds} rounds, but the search ends after ${all.length}`);
+  for (const field of fields) if (all.some((round) => !Object.hasOwn(round.answers, field))) report(`the visual has no field "${field}"`);
 }
 
 /** Longer lines do not fit a phone. */
