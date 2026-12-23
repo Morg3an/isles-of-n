@@ -53,6 +53,9 @@ export function Coding({ id, step, onDone, visual }: StepProps<'fix' | 'build'> 
   function reset() {
     setBeforeReset(code);
     edit(canUndo ? beforeReset : starter);
+    // The results are about the code that has just gone.
+    cancelRun();
+    setRun({ results: [], said: '' });
   }
 
   async function run() {

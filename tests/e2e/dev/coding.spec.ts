@@ -93,8 +93,14 @@ test('a reset can be undone, and code that is too long is refused', async ({ pag
   await open(page);
   await expect(button(page, 'Reset the code')).toHaveAttribute('aria-disabled', 'true');
   await write(page, 'let mine = 1;');
+  await button(page, 'Run the tests').click();
+  await expect(main(page)).toContainText('4 of 4 tests did not pass.');
+  await expect(tests(page).filter({ hasText: 'Stopped with an error' })).toHaveCount(4);
   await button(page, 'Reset the code').click();
   await expect(editor(page)).toContainText('lo = mid;');
+  // Those results were about the other code.
+  await expect(main(page)).not.toContainText('did not pass');
+  await expect(tests(page).filter({ hasText: 'Stopped with an error' })).toHaveCount(0);
   await button(page, 'Undo the reset').click();
   await expect(editor(page)).toHaveText('let mine = 1;');
   await editor(page).press('End');
