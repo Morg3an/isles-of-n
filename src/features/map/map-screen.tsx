@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { progress, type Island } from '@/domain/progress';
 import { Genny, tellGenny, usePerch } from '@/features/genny';
 import { useSave } from '@/features/save';
@@ -39,7 +40,8 @@ export function MapScreen({ islands: all }: { islands: readonly Island<LessonInf
   const goOn = lessons.find((lesson) => !lesson.finished);
 
   function choose({ id, open: canPlay, lessons: { length } }: (typeof islands)[number]) {
-    setChosen(id);
+    // The card gets its new height first, so the page scrolls far enough to show all of it.
+    flushSync(() => setChosen(id));
     if (!canPlay) tellGenny('island:locked');
     // With something to play, the keyboard goes to the card, past the islands in between.
     else if (length > 0) card.current?.focus({ preventScroll: true });

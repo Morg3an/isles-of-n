@@ -133,6 +133,14 @@ for (const width of [1280, 360]) {
       const box = await target.boundingBox();
       expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
     }
+    // The card grows from one line to a list of lessons, and all of it has to show above the bar.
+    await island(page, 'Lighthouse Point').click();
+    const lastLesson = main(page).getByRole('region', { name: 'Lighthouse Point' }).getByRole('listitem').last();
+    await expect(lastLesson).toBeInViewport({ ratio: 1 });
+    const bar = width === 360 ? await page.getByRole('banner').getByRole('navigation').boundingBox() : null;
+    const card = await lastLesson.boundingBox();
+    expect((card?.y ?? Infinity) + (card?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 800);
+
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
