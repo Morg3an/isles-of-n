@@ -397,6 +397,8 @@ test('hints come one at a time, and a new step starts with none', async ({ page 
 
 for (const width of [1280, 390, 360]) {
   test(`${width} px: every step fits, with big targets and no axe problems`, async ({ page }) => {
+    // Eight steps, each with a full axe check, can take nearly the usual 30 seconds.
+    test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 800 });
     await open(page);
     for (const name of ['Learn', 'Estimate', 'Predict 1', 'Predict 2', 'Order', 'Explain', 'Fix 1', 'Build']) {
