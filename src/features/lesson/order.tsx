@@ -43,8 +43,9 @@ export function Order({ id, step, onDone }: StepProps<'order'>) {
 
   function put(next: Lines) {
     flushSync(() => save({ order: [...next], checked: [...checked] }));
-    // The moved line has the focus. The browser does not follow it off the screen.
-    document.activeElement?.scrollIntoView({ block: 'nearest' });
+    // The browser does not follow a line moved by keyboard off the screen.
+    // Safari does not focus a clicked button, so the focus can be outside the lines.
+    document.activeElement?.closest('li')?.scrollIntoView({ block: 'nearest' });
   }
 
   function move(from: number, to: number) {

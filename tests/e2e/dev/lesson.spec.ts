@@ -250,6 +250,23 @@ test('Order: a line moved by keyboard stays on a short screen', async ({ page })
   await expect(first).toBeInViewport({ ratio: 1 });
 });
 
+test('Order: the page stays still when a line on the screen moves without the focus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await open(page);
+  await tab(page, 'Order').click();
+  const before = await code(page).allTextContents();
+  // Safari does not focus a button that is clicked, so the whole step can have the focus.
+  const [from, to] = await main(page).getByRole('region', { name: 'Order' }).evaluate((step: HTMLElement) => {
+    step.focus({ preventScroll: true });
+    scrollTo(0, 160);
+    const start = scrollY;
+    step.querySelector<HTMLElement>('li button[aria-label^="Move down"]')?.click();
+    return [start, scrollY];
+  });
+  await expect.poll(() => code(page).allTextContents()).toEqual([before[1], before[0], ...before.slice(2)]);
+  expect(to).toBe(from);
+});
+
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 
