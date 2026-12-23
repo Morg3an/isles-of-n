@@ -1,6 +1,6 @@
 # 010: Estimate, Predict, Order and Explain
 
-**Status:** review
+**Status:** done
 **Depends on:** 005, 008, 009
 **Read first:** `docs/learning-design.md`
 

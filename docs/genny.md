@@ -75,10 +75,10 @@ Import from `@/features/genny`:
 - `<Genny setting="on" />` goes once on a page, last inside its `World`.
 - `<Panel ref={usePerch()}>` lets her sit there. Leave about 90 px free above it.
 - `tellGenny('run:some-failed', 2)` sends an event. It does nothing when she is off.
-- `watchCode((name) => tellGenny(`detect:${name}`))`, from `@/detect/watch`, makes her read code. Call `changed(code)` on every edit and `stop()` when the editor goes.
+- `watchCode((name) => tellGenny(`detect:${name}`))`, from `@/detect/watch`, makes her read code. Call `changed(code)` on every edit and `stop()` when the editor goes. Do not call it for the starter code: she says nothing until the player has typed.
 - `useGennyHint(text)` puts a hint in her menu and returns a function that makes her say it. Show the hint on the page too, because she can be off.
 
-`/dev/styles` shows all of it except code reading, which is on `/dev/runner`.
+`/dev/styles` shows all of it except code reading, which is in the lesson's coding steps and on `/dev/runner`.
 
 ## Poking and sulking
 

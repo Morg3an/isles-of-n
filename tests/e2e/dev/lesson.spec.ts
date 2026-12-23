@@ -399,7 +399,7 @@ for (const width of [1280, 390, 360]) {
   test(`${width} px: every step fits, with big targets and no axe problems`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await open(page);
-    for (const name of ['Learn', 'Estimate', 'Predict 1', 'Predict 2', 'Order', 'Explain']) {
+    for (const name of ['Learn', 'Estimate', 'Predict 1', 'Predict 2', 'Order', 'Explain', 'Fix 1', 'Build']) {
       await tab(page, name).click();
       if (name === 'Learn') {
         await button(page, 'Step').click();
@@ -413,6 +413,10 @@ for (const width of [1280, 390, 360]) {
         await button(page, 'Check this round').click();
       } else if (name === 'Order') {
         await button(page, 'Check the order').click();
+      } else if (name === 'Fix 1' || name === 'Build') {
+        await expect(page.getByRole('textbox', { name: 'Code editor' })).toBeVisible({ timeout: 15_000 });
+        await button(page, 'Run the tests').click();
+        await expect(main(page)).toContainText('did not pass', { timeout: 15_000 });
       } else {
         await page.getByRole('textbox').fill('One look tells you which half to drop.');
         await button(page, 'Compare with the model answer').click();
