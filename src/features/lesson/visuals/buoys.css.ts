@@ -33,5 +33,5 @@ export const buoy = style({
   },
 });
 
-/** `lo`, `mid` and `hi` can all be on one number, each on its own line. */
-export const tags = style({ minHeight: '3lh', fontFamily: 'var(--font-code)', fontSize: 13, lineHeight: 1.2, textAlign: 'center', whiteSpace: 'pre' });
+/** `lo`, `mid`, `hi` and `first` can all be on one number, each on its own line. */
+export const tags = style({ minHeight: '4lh', fontFamily: 'var(--font-code)', fontSize: 13, lineHeight: 1.2, textAlign: 'center', whiteSpace: 'pre' });

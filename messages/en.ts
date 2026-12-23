@@ -123,6 +123,8 @@ export const messages = {
       loStayed: (value: number) => `${value} was too big, so only hi moved. lo stayed.`,
       hiMoved: (value: number) => `${value} was too big, so hi moved to the index before it.`,
       hiStayed: (value: number) => `${value} was too small, so only lo moved. hi stayed.`,
+      loKept: (value: number) => `${value} was a match, so only hi moved. lo stayed.`,
+      hiEarlier: (value: number) => `${value} was a match, but there may be an earlier one, so hi moved to the index before it.`,
       mid: (lo: number, hi: number, mid: number) =>
         `(${lo} + ${hi}) / 2 is ${(lo + hi) / 2}.${Number.isInteger((lo + hi) / 2) ? '' : ` Rounded down, that is ${mid}.`}`,
       noMid: 'lo is past hi, so nothing is left to search, and there is no middle.',
@@ -133,6 +135,8 @@ export const messages = {
     small: 'That is too small, so ignore it and everything before it.',
     big: 'That is too big, so ignore it and everything after it.',
     found: (index: number) => `Found it at index ${index}.`,
+    match: 'That is a match. Remember its index, then keep looking before it.',
+    firstIs: (target: number, index: number) => `No numbers are left to search. The first ${target} is at index ${index}.`,
     missing: (target: number) => `No numbers are left to search, so ${target} is not here.`,
     cost: (oneByOne: number, halving: number) =>
       `Checking one by one from the start takes ${count(oneByOne, 'look', 'looks')}. Halving took ${halving}. With a million numbers, one by one could take a million looks, and halving at most 20.`,

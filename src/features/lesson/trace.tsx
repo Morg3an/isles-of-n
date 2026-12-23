@@ -9,7 +9,8 @@ import { Code } from './code';
 import type { StepProps } from './lesson-screen';
 import * as css from './lesson.css';
 import { useDraft } from './use-draft';
-import { SearchCells } from './visuals/binary-search';
+import { FirstCells, SearchCells } from './visuals/binary-search';
+import { FIRST_CODE } from './visuals/first-match';
 import { parseAnswer, ROUNDS } from './visuals/rounds';
 import { CODE } from './visuals/search';
 
@@ -23,6 +24,7 @@ interface PictureProps {
 }
 const PICTURES: Record<VisualId, { code: string; Picture: ComponentType<PictureProps> }> = {
   'binary-search': { code: CODE, Picture: SearchCells },
+  'first-match': { code: FIRST_CODE, Picture: FirstCells },
 };
 
 /** What was typed, for each round that was started, and how many of those were checked. */

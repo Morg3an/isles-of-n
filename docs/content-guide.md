@@ -13,6 +13,7 @@ content/
     lighthouse-point/
       island.ts            lessons, order, review status
       halving.lesson.ts    one lesson: six steps
+      first-match.lesson.ts
       build.ts
       library.ts
 ```
@@ -53,7 +54,7 @@ A lesson's file is named after its id, and its island must list it. Otherwise th
 
 Trace answers are not written by hand. The visual's own trace function produces them, so the picture and the answer cannot disagree.
 
-To add a visual, write a `Visual` (see `src/features/lesson/player.tsx`): a pure trace function, the code, a sentence for each state and a picture. Then add its name to `VisualId` and to `PLAYERS` in `learn.tsx`. The player itself does not change.
+To add a visual, write a `Visual` (see `src/features/lesson/player.tsx`): a pure trace function, the code, a sentence for each state and a picture. Then add its name to `VisualId` and to `PLAYERS` in `learn.tsx`. For Predict, add it to `ROUNDS` in `rounds.ts` and `PICTURES` in `trace.tsx`. The player itself does not change.
 
 Ids are permanent once released. Use lower case with hyphens.
 

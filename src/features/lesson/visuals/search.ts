@@ -46,31 +46,45 @@ export function highlighted({ nums, target }: SearchInput, { mid }: Look): numbe
   return value === target ? FOUND : value < target ? SMALL : BIG;
 }
 
-export function describeLook({ nums, target }: SearchInput, { lo, hi, mid }: Look, index: number): string {
+/** `found` says what a match means. */
+export function describeLook({ nums, target }: SearchInput, { lo, hi, mid }: Look, index: number, found = messages.search.found): string {
   const text = messages.search;
   const [from, to, value] = [nums[lo], nums[hi], mid === null ? undefined : nums[mid]];
   if (mid === null || from === undefined || to === undefined || value === undefined) return text.missing(target);
-  const what = value === target ? text.found(mid) : value < target ? text.small : text.big;
+  const what = value === target ? found(mid) : value < target ? text.small : text.big;
   return text.look(index + 1, from, to, value, what);
 }
 
 /** Each look as a round of Predict, with the reason for every value. */
-export function searchRounds(input: SearchInput): Round[] {
+export function toRounds<State extends Look>(
+  input: SearchInput,
+  looks: readonly State[],
+  describe: (input: SearchInput, look: State, index: number) => string,
+  line: (input: SearchInput, look: State) => number,
+): Round[] {
   const { nums, target } = input;
   const text = messages.search.why;
-  const looks = search(input);
   return looks.map((look, i) => {
     const { lo, hi, mid } = look;
     const before = nums[looks[i - 1]?.mid ?? -1];
-    const small = before !== undefined && before < target;
+    const [lowWhy, highWhy] =
+      before === undefined
+        ? [text.first, text.last(hi)]
+        : before < target
+          ? [text.loMoved(before), text.hiStayed(before)]
+          : before > target
+            ? [text.loStayed(before), text.hiMoved(before)]
+            : [text.loKept(before), text.hiEarlier(before)];
     return {
       answers: {
-        lo: { value: lo, why: before === undefined ? text.first : small ? text.loMoved(before) : text.loStayed(before) },
-        hi: { value: hi, why: before === undefined ? text.last(hi) : small ? text.hiStayed(before) : text.hiMoved(before) },
+        lo: { value: lo, why: lowWhy },
+        hi: { value: hi, why: highWhy },
         mid: { value: mid, why: mid === null ? text.noMid : text.mid(lo, hi, mid) },
       },
-      says: describeLook(input, look, i),
-      line: highlighted(input, look),
+      says: describe(input, look, i),
+      line: line(input, look),
     };
   });
 }
+
+export const searchRounds = (input: SearchInput) => toRounds(input, search(input), describeLook, highlighted);

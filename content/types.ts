@@ -3,7 +3,7 @@ export type Growth = 'O(1)' | 'O(log n)' | 'O(n)' | 'O(n log n)' | 'O(n²)';
 export type Json = null | boolean | number | string | readonly Json[] | { readonly [key: string]: Json };
 
 /** The visuals a step can name. Each is a `Visual` in src/features/lesson/. */
-export type VisualId = 'binary-search';
+export type VisualId = 'binary-search' | 'first-match';
 
 export interface Review {
   status: 'draft' | 'reviewed';

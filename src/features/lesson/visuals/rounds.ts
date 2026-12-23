@@ -1,6 +1,7 @@
 import * as z from 'zod/mini';
 import type { Json, VisualId } from '../../../../content/types';
 import { messages } from '../../../../messages/en';
+import { firstRounds } from './first-match';
 import { searchRounds } from './search';
 
 /** One round of Predict: a state of the visual, as questions. `value` is null when there is none. */
@@ -18,6 +19,7 @@ export const searchInput = z.object({ nums: z.array(z.number()).check(z.refine(i
 /** Every round a visual can ask about. Pure, because the content check uses it too. Throws if the input has the wrong shape. */
 export const ROUNDS: Record<VisualId, (input: Json) => readonly Round[]> = {
   'binary-search': (input) => searchRounds(searchInput.parse(input)),
+  'first-match': (input) => firstRounds(searchInput.parse(input)),
 };
 
 /** What the player typed, or undefined if it is not an answer yet. */
