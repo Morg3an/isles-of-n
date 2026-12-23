@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import ts from 'typescript';
 import type { Island, Lesson, Step, TestCase } from '../content/types';
+import { passes } from '../src/features/lesson/passes';
 import { ROUNDS, type Round } from '../src/features/lesson/visuals/rounds';
 import type { Outcome } from '../src/runner/protocol';
 import { runInNode } from './run-in-node';
@@ -120,15 +121,6 @@ function checkHints(step: Step, report: Report) {
 
 const describe = (outcome: Outcome) =>
   outcome.kind === 'returned' ? `gave ${outcome.json}` : outcome.kind === 'threw' ? `failed with "${outcome.message}"` : 'never finished';
-
-function passes(outcome: Outcome, expected: TestCase['expected']): boolean {
-  if (outcome.kind !== 'returned') return false;
-  try {
-    return isDeepStrictEqual(JSON.parse(outcome.json), expected);
-  } catch {
-    return false; // `undefined`, `NaN` or a result that was cut
-  }
-}
 
 /** One line for each test that fails. */
 function failures(code: string, entry: string, tests: readonly TestCase[]): string[] {
