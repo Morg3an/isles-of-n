@@ -105,8 +105,11 @@ test('the last step leads back to one that was skipped', async ({ page }) => {
   const save: SaveV1 = { ...EMPTY_SAVE, steps };
   await page.addInitScript((text) => localStorage.setItem('isles-of-n', text), JSON.stringify(save));
   await page.goto('/island/lighthouse-point/halving');
-  await page.getByRole('button', { name: /^Fix/ }).click();
-  await expect(button(page, 'Next: Estimate')).toBeVisible();
+  // Before React is ready, a press does nothing.
+  await expect(async () => {
+    await page.getByRole('button', { name: /^Fix/ }).click();
+    await expect(button(page, 'Next: Estimate')).toBeVisible({ timeout: 500 });
+  }).toPass();
   await expect(link(page, 'Back to the map')).toHaveCount(0);
 });
 

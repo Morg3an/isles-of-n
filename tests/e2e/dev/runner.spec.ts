@@ -1,10 +1,14 @@
-import { expect as baseExpect, test } from '@playwright/test';
+import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // The development server compiles the frame and the type stripper on first use, which can take over 5 seconds.
 const expect = baseExpect.configure({ timeout: 15_000 });
 
+/** The page keeps its text box off until React is ready. Before that, a press does nothing. */
+const ready = (page: Page) => expect(page.getByRole('textbox')).toBeEnabled();
+
 test.beforeEach(async ({ page }) => {
   await page.goto('/dev/runner');
+  await ready(page);
 });
 
 test('strips types, times out one test, keeps logs and finishes the rest', async ({ page }) => {
@@ -58,6 +62,7 @@ test('a run ends when the frame or the type stripper does not load', async ({ pa
 
   await page.unrouteAll();
   await page.reload();
+  await ready(page);
   await page.route('**/*runner_strip*', (route) => route.abort());
   await page.getByRole('button', { name: /^Run/ }).click();
   await expect(log).toHaveText(['running', '{"kind":"failed"}']);

@@ -89,6 +89,13 @@ test('the search for the first match goes on after a match, in Learn and in Pred
 
 const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Steps in Sample lesson' }).getByRole('button', { name });
 
+/** For just after a reload: before React is ready, a press does nothing. */
+const openTab = (page: Page, name: string) =>
+  expect(async () => {
+    await tab(page, name).click();
+    await expect(tab(page, name)).toHaveAttribute('aria-current', 'step', { timeout: 500 });
+  }).toPass();
+
 test('Estimate explains every option, and Next goes on by keyboard', async ({ page }) => {
   await open(page);
   await tab(page, 'Estimate').click();
@@ -101,7 +108,7 @@ test('Estimate explains every option, and Next goes on by keyboard', async ({ pa
   // Halfway: the wrong answer is still there after a reload, and Learn, which is not finished, opens first.
   await page.reload();
   await expect(tab(page, 'Learn')).toHaveAttribute('aria-current', 'step');
-  await tab(page, 'Estimate').click();
+  await openTab(page, 'Estimate');
   await expect(button(page, 'O(n) Not this one')).toBeVisible();
 
   await button(page, 'O(1)').press('Enter');
@@ -117,7 +124,7 @@ test('Predict: the output question explains each option, and comes back after a 
   await button(page, '[1,9,10]').click();
   await expect(main(page)).toContainText('That is number order.');
   await page.reload();
-  await tab(page, 'Predict 1').click();
+  await openTab(page, 'Predict 1');
   await expect(button(page, '[1,9,10] Not this one')).toBeVisible();
   await button(page, '[1,10,9]').press('Enter');
   await expect(main(page)).toContainText('compares the values as text');
@@ -152,7 +159,7 @@ test('Predict: tap or type lo, mid and hi, see why a value was wrong, and carry 
   await field(page, 'lo').fill('4');
   await field(page, 'hi').fill('6');
   await page.reload();
-  await tab(page, 'Predict 2').click();
+  await openTab(page, 'Predict 2');
   await expect(page.getByRole('heading', { name: 'Round 2 of 3' })).toBeVisible();
   await expect(field(page, 'lo')).toHaveValue('4');
   await field(page, 'mid').fill('5');
@@ -231,7 +238,7 @@ test('Order: arrow buttons move a line, and the order comes back after a reload'
   await expect.poll(() => code(page).allTextContents()).toEqual(after);
   await expect(main(page).getByRole('button', { name: /^Move up/ }).first()).toBeDisabled();
   await page.reload();
-  await tab(page, 'Order').click();
+  await openTab(page, 'Order');
   await expect.poll(() => code(page).allTextContents()).toEqual(after);
 });
 
@@ -346,7 +353,7 @@ test('drafts with impossible values open as if they were new', async ({ page }) 
     localStorage.setItem('isles-of-n', JSON.stringify({ ...save, drafts }));
   });
   await page.reload();
-  await tab(page, 'Predict 1').click();
+  await openTab(page, 'Predict 1');
   await expect(button(page, '[1,10,9]')).toBeVisible();
   await tab(page, 'Predict 2').click();
   await expect(page.getByRole('heading', { name: 'Round 3 of 3' })).toBeVisible();
@@ -376,7 +383,7 @@ test('Explain: write, compare, mark yourself, and find it all again after a relo
   await page.getByRole('checkbox', { name: 'It says that one look rules out a half.' }).press('Space');
 
   await page.reload();
-  await tab(page, 'Explain, done').click();
+  await openTab(page, 'Explain, done');
   await expect(answer).toHaveValue(`So: ${text}`);
   await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(1);
   await expect(page.locator('img[src="x"]')).toHaveCount(0);
