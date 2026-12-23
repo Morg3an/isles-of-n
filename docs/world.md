@@ -6,7 +6,7 @@ A night-blue sea, scattered with islands. Each island looks like the thing it te
 
 ## Islands
 
-"Needs" is what must be finished first. Anything whose needs are met is open, so players can choose their own route. Array Row counts as complete without its boss.
+"Needs" is what must be finished first. Anything whose needs are met is open, so players can choose their own route. An island also stays open once the player has finished a step there, even if an earlier island gets a new lesson. Array Row counts as complete without its boss.
 
 | # | Id | Name | Teaches | Looks like | Needs | Phase |
 |---|---|---|---|---|---|---|

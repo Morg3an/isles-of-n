@@ -29,7 +29,14 @@ test('an island opens when everything it needs is finished', () => {
   expect(see({ ...all, 'second/one/learn': doneAt })).toEqual({ open: ['first', 'second', 'third'], finished: ['first', 'second'], next: 'second' });
 });
 
+test('an island that was started stays open when an earlier one gets a new lesson', () => {
+  const longer = { ...first, lessons: [...first.lessons, lesson('new', 'learn')] };
+  const open = (steps: Record<string, typeof doneAt>) => progress([longer, second], steps).islands.map((island) => island.open);
+  expect(open(all)).toEqual([true, false]);
+  expect(open({ ...all, 'second/one/learn': doneAt })).toEqual([true, true]);
+});
+
 test('an island with no lessons yet is never finished', () => {
-  expect(progress([third, { ...first, needs: ['third'] }], all).islands.map(({ open, finished }) => [open, finished])).toEqual([[false, false], [false, true]]);
+  expect(progress([third, { ...first, needs: ['third'] }], all).islands.map(({ open, finished }) => [open, finished])).toEqual([[false, false], [true, true]]);
   expect(progress([{ ...third, needs: [] }], {})).toMatchObject({ next: 'third', islands: [{ open: true, finished: false }] });
 });

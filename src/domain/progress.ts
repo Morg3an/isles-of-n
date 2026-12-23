@@ -37,7 +37,11 @@ export function progress<L extends Lesson>(all: readonly Island<L>[], steps: Sav
     return { ...island, lessons, finished: lessons.length > 0 && lessons.every(({ finished }) => finished) };
   });
   const finished = new Set(counted.filter((island) => island.finished).map(({ id }) => id));
-  const islands = counted.map((island) => ({ ...island, open: island.needs.every((id) => finished.has(id)) }));
+  const islands = counted.map((island) => ({
+    ...island,
+    // Once started it stays open, or a new lesson on an earlier island would lock it again.
+    open: island.needs.every((id) => finished.has(id)) || island.lessons.some(({ done }) => done > 0),
+  }));
   const open = islands.filter((island) => island.open);
   const playable = open.filter(({ lessons }) => lessons.length > 0);
   return { islands, next: (playable.find((island) => !island.finished) ?? playable.at(-1) ?? open[0])?.id };
