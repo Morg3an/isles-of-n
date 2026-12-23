@@ -235,6 +235,21 @@ test('Order: a mouse drags a line, and a click does not lift it', async ({ page 
   await expect.poll(() => code(page).allTextContents()).toEqual([before[1], before[2], before[0], ...before.slice(3)]);
 });
 
+test('Order: a line moved by keyboard stays on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 560 });
+  await open(page);
+  await tab(page, 'Order').click();
+  const first = main(page).locator('li button[aria-pressed]').first();
+  await first.press('Space');
+  const held = main(page).locator('button[aria-pressed="true"]');
+  for (let i = 0; i < 6; i++) await held.press('ArrowDown');
+  await expect(status(page)).toContainText('7 of 7');
+  await expect(held).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+});
+
 test.describe('with a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 800 } });
 
@@ -254,6 +269,32 @@ test.describe('with a touch screen', () => {
     for (let i = 1; i <= 8; i++) await touch('touchMove', from.y + 8 + ((to.y + 20 - from.y) * i) / 8);
     await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await expect.poll(() => code(page).allTextContents()).toEqual([before[1], before[0], ...before.slice(2)]);
+  });
+
+  test('Order: a second finger does not disturb a drag', async ({ page }) => {
+    await open(page);
+    await tab(page, 'Order').click();
+    const before = await code(page).allTextContents();
+    const dots = main(page).getByRole('listitem').locator('button[aria-pressed] svg:first-child');
+    await dots.first().scrollIntoViewIfNeeded();
+    const [one, two] = [await dots.first().boundingBox(), await dots.nth(3).boundingBox()];
+    if (!one || !two) throw new Error('no lines');
+    const fingers = await page.context().newCDPSession(page);
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: { x: number; y: number; id: number }[]) =>
+      fingers.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const first = { x: one.x + 8, y: one.y + 8, id: 0 };
+    const second = { x: two.x + 8, y: two.y + 8, id: 1 };
+    await touch('touchStart', first);
+    await touch('touchStart', first, second);
+    await touch('touchMove', first, { ...second, y: second.y + 4 });
+    const held = main(page).locator('li[data-held]');
+    await expect(held).toHaveAttribute('style', /translateY\(0px\)/);
+    // Only the second finger goes up, and the first still holds its line.
+    await touch('touchEnd', second);
+    await expect(held).toHaveCount(1);
+    await touch('touchEnd');
+    await expect(held).toHaveCount(0);
+    expect(await code(page).allTextContents()).toEqual(before);
   });
 });
 

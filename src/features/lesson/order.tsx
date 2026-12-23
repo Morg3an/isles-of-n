@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { flushSync } from 'react-dom';
 import * as z from 'zod/mini';
 import { Icon } from '@/ui/icons/icon';
 import { Button, IconButton, Panel, Result } from '@/ui/kit';
@@ -40,7 +41,11 @@ export function Order({ id, step, onDone }: StepProps<'order'>) {
   const [lifted, setLifted] = useState<{ line: number; before: Lines }>();
   const [said, setSaid] = useState('');
 
-  const put = (next: Lines) => save({ order: [...next], checked: [...checked] });
+  function put(next: Lines) {
+    flushSync(() => save({ order: [...next], checked: [...checked] }));
+    // The moved line has the focus. The browser does not follow it off the screen.
+    document.activeElement?.scrollIntoView({ block: 'nearest' });
+  }
 
   function move(from: number, to: number) {
     if (to < 0 || to >= count || to === from) return;
@@ -78,16 +83,18 @@ export function Order({ id, step, onDone }: StepProps<'order'>) {
   }
 
   function pull(event: PointerEvent) {
-    if (!drag) return;
+    if (!drag || !event.isPrimary) return;
     const by = event.pageY - drag.startY;
     const middle = (drag.middles[drag.from] ?? 0) + by;
     // A line gives way when the middle of the dragged one passes its middle.
     setDrag({ ...drag, by, to: drag.middles.filter((one, i) => i !== drag.from && one < middle).length });
   }
 
-  function release() {
-    if (drag) move(drag.from, drag.to);
+  /** A second finger does not end the drag of the first. */
+  function release(event: PointerEvent) {
+    if (!drag || !event.isPrimary) return;
     setDrag(undefined);
+    if (event.type === 'pointerup') move(drag.from, drag.to);
   }
 
   function shift(place: number): number {
@@ -127,7 +134,7 @@ export function Order({ id, step, onDone }: StepProps<'order'>) {
                   onPointerDown={(event) => grab(event, place)}
                   onPointerMove={pull}
                   onPointerUp={release}
-                  onPointerCancel={() => setDrag(undefined)}
+                  onPointerCancel={release}
                 >
                   <span className={css.grip}><Icon name="drag" /></span>
                   <span>
