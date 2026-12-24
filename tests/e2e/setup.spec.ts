@@ -26,6 +26,13 @@ test('a .css.ts style reaches the page, and the policy blocks nothing we need', 
   expect(errors).toEqual([]);
 });
 
+test('every link in the bar opens a real page', async ({ page, request }) => {
+  await page.goto('/map');
+  const links = await page.getByRole('banner').getByRole('link').evaluateAll((all) => all.map((link) => link.getAttribute('href') ?? ''));
+  expect(links).toContain('/map');
+  for (const link of links) expect((await request.get(link)).status(), link).toBe(200);
+});
+
 test('development pages are not on the real site', async ({ request }) => {
   expect((await request.get('/dev/styles')).status()).toBe(404);
   expect((await request.get('/dev/runner')).status()).toBe(404);

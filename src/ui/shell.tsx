@@ -11,7 +11,8 @@ import * as css from './shell.css';
 import { panelThemes } from './tokens.css';
 import { World } from './world';
 
-const PLACES = ['map', 'arcade', 'logbook', 'library', 'style'] as const;
+// A page gets its link here on the day it exists.
+const PLACES = ['map', 'logbook'] as const;
 
 /** The frame around every screen: a bar on top, with the links at the bottom on phones. */
 export function Shell({ look, children }: { look: Look; children: ReactNode }) {
