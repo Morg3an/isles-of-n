@@ -102,17 +102,17 @@ Focus is always visible, whatever the choice. It has two rings that touch: yello
 
 ## Motion
 
-- 150 to 300 ms for controls, up to 500 ms for Genny, with a slight overshoot. The sea drifts slowly.
+- 150 to 300 ms for controls, up to 500 ms for Genny, with a slight overshoot. The sea drifts slowly, and the islands and the boat bob by 2 to 3 px. Ripples show at the shores, behind the boat and where the player taps. Only the drawings move, never the buttons.
 - "Calm", or the system's reduced-motion setting, turns off movement. Nothing important is shown by movement alone, and minigames get a slower turn-based mode.
 - Nothing flashes more than three times a second.
 
 ## Sound
 
-Short soft tones, made in code. A mute button is always one tap away, and no sound plays before the player's first click.
+Short soft tones, made in code, for right and wrong answers, test results, and finishing a step, a lesson, an island or the boss. Sound is on at first. A mute button is always one tap away, and no sound plays before the player's first click.
 
 ## Rest reminders
 
-Every 25 minutes of activity by default, adjustable from 10 to 60, or off. It never interrupts a running minigame, boss or test. It waits for the next pause, and the player can always say "Ask again in 10 minutes".
+Every 25 minutes of activity by default, adjustable from 10 to 60, or off. The timer runs only if the player did something in the last 2 minutes. It never interrupts a running minigame, boss or test. It waits for the next pause, and the player can always say "Ask again in 10 minutes".
 
 ## Accessibility
 

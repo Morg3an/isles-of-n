@@ -95,7 +95,7 @@ Hard rule 1 lists what you may not run. It holds even when the tests pass. If th
 
 End finished work with a handoff:
 1. **Open questions**, if any.
-2. **What changed:** 2 to 4 bullets naming the file or package and why.
+2. **What changed:** 2 to 4 bullets naming the file or package and why. Then explain the main idea in a few plain sentences, and why you chose it, because Morgan learns from this project.
 3. **Checks run** and their results. Say which ones you did not run.
 4. **Commands:** one commit per logical change, files staged by explicit path, never `git add .` or `-A`.
 

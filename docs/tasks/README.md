@@ -19,8 +19,13 @@ One file per task, one task per session. The status lives in the task file, so t
 | [011](011-coding-step.md) | The Fix step | 006, 007, 008, 010 |
 | [012](012-map-and-first-lesson.md) | The map and the first full lesson | 004, 010, 011 |
 | [013](013-first-match-lesson.md) | The second Lighthouse Point lesson | 012 |
+| [014](014-hide-missing-pages.md) | Hide links to missing pages | 012 |
+| [015](015-save-version-2.md) | Save version 2 | 014 |
+| [016](016-insert-lesson.md) | The third Lighthouse Point lesson | 013 |
+| [017](017-lighthouse-build.md) | The Lighthouse Point Build | 015, 016 |
+| [018](018-moving-sea.md) | The moving sea | 014 |
 
-Tasks 002, 005 and 006 can start as soon as 001 is done.
+The tasks after 018 are listed in [roadmap.md](../roadmap.md) and get a file when we reach them.
 
 ## Writing a new task
 

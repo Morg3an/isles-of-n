@@ -10,19 +10,19 @@ Tasks 001 to 007. **Finished when** a test page runs safe player code, Genny rea
 
 Tasks 008 to 012 build one whole lesson, from the map to a finished "Fix" step. **Pause there.** Play it, change what feels wrong, and only then write more.
 
-After the pause, write tasks for:
+That pause is over. The rest comes in this order, one lesson per task. The task files after 018 are written when we get there, because playtests will change them.
 
-- the rest of Lighthouse Point, then Array Row, Stack Tower and Type Cove with its skip check
-- the Build challenge
-- Any Invasion, Bracket Stack and Big O Race
-- The Infinite Loop
-- the logbook with review dates
-- the style lab screen and rest reminders
-- the Library page, with links for four islands
-- an About page, with the AI line from `content-guide.md` and a privacy note
-- `SECURITY.md` and a CSP review
-- `CONTRIBUTING.md`, covering the review steps and the two licences, before the repo is announced
-- playtests with five beginners, and fixes
+1. **Clean start.** 014 hide links to pages that do not exist. 015 save version 2.
+2. **Lighthouse Point.** 016 lesson "where to insert". 017 Build: count a number in a sorted list.
+3. **Moving sea.** 018 waves, bobbing and ripples on the map.
+4. **Type Cove.** 019 values and types. 020 arrays and objects. 021 functions and reading errors. 022 Build. 023 skip check.
+5. **Array Row.** 024 why `nums[500]` is fast. 025 counting steps and Big O. 026 strings, and adding at the front. 027 prefix sums. 028 Build. 029 two playtests, and fixes.
+6. **Stack Tower.** 030 push and pop. 031 balanced brackets. 032 next bigger number, the first to cut if this phase gets too long. 033 Build.
+7. **Coming back.** 034 reviews and the logbook. 035 style lab with presets. 036 custom gradients. 037 XP and three new colours for Genny. 038 rest reminders. 039 sound.
+8. **Play.** 040 a shared game frame and Any Invasion. 041 Bracket Stack. 042 Big O Race. 043 The Infinite Loop.
+9. **Release.** 044 Library, with links for four islands. 045 About. 046 `SECURITY.md` and a CSP review. 047 `CONTRIBUTING.md`, covering the review steps and the two licences, before the repo is announced. 048 playtests with five beginners, and fixes.
+
+An island goes live when its lessons are reviewed, without an announcement. Lighthouse Point stays locked for players until Type Cove and Array Row are live.
 
 **Finished when** everything under "First public release" in `product.md` is live and all content is reviewed.
 
@@ -63,4 +63,4 @@ For advanced players and people preparing for interviews. Not designed yet. Star
 | Ghost races against your own best run | Good after minigames settle. Local only |
 | A daily three-minute voyage | Needs enough content to stay fresh |
 | Outfits for Genny | Fun reward, once XP exists |
-| Type checking player code | The parser is already loaded, so this is possible. Beginner-friendly messages are the hard part |
+| Type checking player code | Needs the TypeScript compiler, about 1 MB. Lessons use saved messages instead, see decision 46 |

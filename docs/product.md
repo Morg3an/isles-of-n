@@ -14,7 +14,7 @@ After an island, a player can explain the idea in their own words, trace it by h
 
 1. Choose an island on the map.
 2. Go through a lesson: Learn, Estimate, Predict, Order, Explain, Fix.
-3. Finish the island by building the thing from a blank function.
+3. For a bonus mark, build the thing from a blank function.
 4. Play the island's minigame, or meet a boss.
 5. Come back when a topic is due for review.
 
@@ -36,6 +36,7 @@ Four islands, complete and reviewed: Type Cove (warm-up), Array Row, Stack Tower
 - the map, with the other islands visible and locked
 - Any Invasion, Bracket Stack and Big O Race
 - one boss, The Infinite Loop
+- a map that moves, and short sounds with a mute button
 - Genny, scripted, with 13 moods
 - the style lab with the contrast guard, and rest reminders
 - progress in the browser, with export and import
@@ -49,4 +50,4 @@ Accounts, cloud sync, leaderboards, AI help, the interview track, other language
 
 ## How we will know it works
 
-There is no tracking, so we ask. Before release, watch at least five beginners play Array Row. Success is that four of five finish it without help and can then explain in a sentence why reading `nums[500]` is as fast as reading `nums[0]`.
+There is no tracking, so we ask. Two beginners play after Array Row is written. Before release, watch at least five beginners play Array Row. Success is that four of five finish it without help and can then explain in a sentence why reading `nums[500]` is as fast as reading `nums[0]`.

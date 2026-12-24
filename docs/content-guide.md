@@ -108,6 +108,8 @@ Write for someone clever who is new to this.
 - Short sentences and common words. One new idea at a time.
 - Say what a term means the first time it appears.
 - Start with the concrete example, then the rule.
+- Learn uses plain numbers. Sea stories belong in Fix and Build.
+- Assume no particular language. Explain `const`, `=>` and `===` where each first appears.
 - Never write "simply", "just", "obviously" or "easy".
 - British spelling. Sentence case for headings and buttons. No emoji.
 - Buttons say what they do: "Run the tests", not "Submit".

@@ -6,7 +6,7 @@ A night-blue sea, scattered with islands. Each island looks like the thing it te
 
 ## Islands
 
-"Needs" is what must be finished first. Anything whose needs are met is open, so players can choose their own route. An island also stays open once the player has finished a step there, even if an earlier island gets a new lesson. Array Row counts as complete without its boss.
+"Needs" is what must be finished first. Anything whose needs are met is open, so players can choose their own route. An island also stays open once the player has finished a step there, even if an earlier island gets a new lesson. Array Row counts as complete without its boss. Only lessons count: a Build is a bonus.
 
 | # | Id | Name | Teaches | Looks like | Needs | Phase |
 |---|---|---|---|---|---|---|
@@ -40,6 +40,8 @@ Segment trees and other advanced topics wait for the interview track.
 ## Bosses
 
 A boss tests several islands together. Losing costs nothing but the attempt.
+
+**The Infinite Loop** shows short loops, and the player taps the line that makes each one endless. Six hits beat him. The player has five hearts, every wrong answer is explained, and a retry starts at once.
 
 | Name | Who he is | Where | Phase |
 |---|---|---|---|

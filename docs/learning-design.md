@@ -3,8 +3,8 @@
 ## Shape of an island
 
 - 2 to 4 lessons, each about one idea
-- each lesson has the same six steps, in the same order
-- one Build challenge at the end: a blank function and a set of tests
+- each lesson has the same six steps, in the same order. Type Cove leaves out Estimate, because growth is first taught in Array Row
+- one Build challenge at the end: a blank function and a set of tests. It is a bonus with its own mark, and the lessons alone finish the island
 - the island's minigame, open from its first finished lesson
 
 The steps move from watching to doing. Players may jump ahead, but the "Next" button follows this order.
@@ -43,6 +43,8 @@ Two kinds. Each lesson uses at least one, and lessons about an algorithm should 
 
 **Output.** What does this print? Four options. Best for TypeScript surprises, such as `[10, 9, 1].sort()`.
 
+The game never checks types in player code. Type Cove teaches errors with real TypeScript messages saved in the lesson.
+
 ### Order
 
 Shuffled lines to put back in order.
@@ -74,7 +76,7 @@ Every step has 2 or 3 hints, in order. Using a hint costs nothing and is not rec
 
 ## Review
 
-A finished lesson comes back after 1, 3, 7, 21 and 60 days. A review is one Predict and one Fix or Order from that lesson.
+A finished lesson comes back after 1, 3, 7, 21 and 60 days. A review is one Predict and one Fix or Order from that lesson. A trace gets new numbers. After the 60-day review, the lesson counts as learned and stops coming back.
 
 - Right: move to the next interval. Wrong: go back one.
 - Nothing expires, and missing a day has no penalty. An island with a review due shows light mist, with a plain "Review" label.
@@ -82,7 +84,7 @@ A finished lesson comes back after 1, 3, 7, 21 and 60 days. A review is one Pred
 
 ## XP
 
-XP is only for celebration. It unlocks nothing but looks for Genny. Each step gives XP the first time only.
+XP is only for celebration. It unlocks nothing but looks for Genny: three new colours in the first release, while the five she has stay free. A step gives 10, a Build 30 and the boss 100, the first time only. Minigames give none.
 
 ## The Library
 

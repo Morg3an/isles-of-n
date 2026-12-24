@@ -25,7 +25,7 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 17 | 2026-12-22 | Every Genny mood has a unique line; she sulks behind a real card | Charm | M |
 | 18 | 2026-12-22 | Predict gains a trace mode; Order uses dragging | Makes the core loop hands-on | M |
 | 19 | 2026-12-22 | Build with webpack, not Turbopack | The style plugin fails on Turbopack by default | P |
-| 20 | 2026-12-22 | TypeScript 6.0, not 7 | Lint support, and a parser that runs in the browser | P |
+| 20 | 2026-12-22 | TypeScript 6.0, not 7 | Lint support, and a parser that runs in the browser. Partly replaced by 37 | P |
 | 21 | 2026-12-22 | CodeMirror 6, not Monaco | Lighter, and better on phones. Replaces the first plan | P |
 | 22 | 2026-12-22 | Islands open by what they need, not in one fixed line | Players get choices early | P |
 | 23 | 2026-12-22 | No breakable streak and no penalty for missed days | Fits the rest reminders | P |
@@ -45,9 +45,30 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 37 | 2026-12-22 | Lezer reads player code, not the TypeScript parser. Changes part of 20 | 47 KB compressed, against about 1 MB, and made for half-typed code | M |
 | 38 | 2026-12-22 | Genny is thoughtful, not worried, about a loop in a loop | Nested loops are often right | M |
 | 39 | 2026-12-22 | Zod's `mini` build checks saves, and the full one is not used | 8 KB compressed, against 26 KB, and it never tries `new Function` | M |
-| 40 | 2026-12-22 | Version 1 of the save holds only the settings that exist today: the look, and Genny on, calm or off | Nothing is stored before something uses it | M |
+| 40 | 2026-12-22 | Version 1 of the save holds only the settings that exist today: the look, and Genny on, calm or off | Nothing is stored before something uses it. Partly replaced by 50 | M |
 | 41 | 2026-12-22 | Export and import are on `/logbook` | It is where players look at their progress | M |
 | 42 | 2026-12-22 | `Trace` is gone from the content types | Nothing used it. A visual's trace is `Visual.trace` in `src/features/lesson/player.tsx` | M |
+| 43 | 2026-12-24 | Lighthouse Point is finished first, then Type Cove, Array Row and Stack Tower | Its lessons exist, so one whole island tests the pattern before it is repeated | M |
+| 44 | 2026-12-24 | Each island goes live once it is reviewed, without an announcement | Problems show up sooner. Its ids are permanent from then on | M |
+| 45 | 2026-12-24 | 13 lessons in the first release: 4 for Array Row and 3 for each other island | Enough to teach each topic, and still possible to review | M |
+| 46 | 2026-12-24 | Type errors are taught with real TypeScript messages saved in advance, not a type checker in the browser | Nothing extra to download, and the content check can confirm each message | M |
+| 47 | 2026-12-24 | Type Cove lessons have no Estimate step | How code grows is first taught in Array Row | M |
+| 48 | 2026-12-24 | The Type Cove skip check is 5 questions, 4 to pass, with unlimited tries. It opens Array Row and does not mark Type Cove as finished | It works on a phone, and the map stays honest | M |
+| 49 | 2026-12-24 | Build is a bonus with its own mark. The lessons alone finish an island | It is the hardest step, and awkward on a phone. Nobody should get stuck there | M |
+| 50 | 2026-12-24 | One new save version covers the skip check, sound, rest time, best scores and the boss. Replaces 40 for these | One upgrade to write and test, before the first lesson goes live | M |
+| 51 | 2026-12-24 | Links to pages that do not exist yet are hidden | They led to an error page | M |
+| 52 | 2026-12-24 | Learn uses plain numbers. Sea stories belong in Fix and Build | The idea stays clear first, then gets a use | M |
+| 53 | 2026-12-24 | Lessons assume no particular language, so `const`, `=>` and `===` are explained where they first appear | Players come from any language | M |
+| 54 | 2026-12-24 | Minigames come after the lessons. Slow mode starts with Calm or reduced motion, and is also a choice on the start screen. Best scores stay on the device | Lessons matter most, and the games can share one frame | M |
+| 55 | 2026-12-24 | In Big O Race the player guesses who finishes last before the start | The guess is where the learning happens | M |
+| 56 | 2026-12-24 | The Infinite Loop is fought by tapping the line that makes a loop endless: 6 hits to win, 5 hearts, retry at once | It fits him, works on a phone and needs no typing | M |
+| 57 | 2026-12-24 | XP is 10 for a step, 30 for a Build and 100 for the boss, the first time only. It unlocks three new colours for Genny. The five she has stay free | A reward that takes nothing away | M |
+| 58 | 2026-12-24 | A review uses new numbers in Predict where the lesson has a trace. Reviews stop after the 60-day one | It tests the idea more than memory, and the list stays short | M |
+| 59 | 2026-12-24 | The first release has sound for answers, test results and finishing things. It is on at first, with mute in the bar | Players discover it, and one tap stops it | M |
+| 60 | 2026-12-24 | The map moves: drifting waves, bobbing islands and boat, and ripples at the shores, behind the boat and where the player taps. The buttons themselves stay still | The map is the first thing people see, and a moving button is hard to hit | M |
+| 61 | 2026-12-24 | The rest timer runs only if the player did something in the last 2 minutes | A forgotten tab should stay quiet | M |
+| 62 | 2026-12-24 | The About page shows the GitHub name Morg3an, the GitHub link and issues for contact, the AI line and a privacy note. Security problems are reported privately on GitHub | No email address or other personal detail is published | M |
+| 63 | 2026-12-24 | Two beginners test the game after Array Row, and five before release | If the lesson shape is wrong, we learn it early | M |
 
 ## Open questions
 
