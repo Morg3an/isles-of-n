@@ -1,6 +1,6 @@
 # 013: The second Lighthouse Point lesson
 
-**Status:** review
+**Status:** done
 **Depends on:** 012
 **Read first:** `docs/learning-design.md`, `docs/content-guide.md`
 
