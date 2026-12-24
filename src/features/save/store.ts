@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { EMPTY_SAVE, keepKnown, MAX_SAVE_BYTES, readSave, type SaveV1 } from '@/domain/save';
+import { EMPTY_SAVE, keepKnown, MAX_SAVE_BYTES, readSave, type Save } from '@/domain/save';
 
 // The only file that touches localStorage. It can be missing, full or blocked, so every use is wrapped.
 const KEY = 'isles-of-n';
@@ -10,7 +10,7 @@ const BACKUP = 'isles-of-n-backup';
 const DAMAGED = 'isles-of-n-damaged';
 
 interface State {
-  save: SaveV1;
+  save: Save;
   /** False when the browser is not storing progress. The game goes on from memory. */
   kept: boolean;
   /** True once a stored save could not be read, until a file or another tab replaces it, or the page closes. */
@@ -32,7 +32,7 @@ function load(): State {
 }
 
 /** Throws if it cannot be stored, or could not be read back. */
-function write(save: SaveV1) {
+function write(save: Save) {
   const text = JSON.stringify(save);
   if (new Blob([text]).size > MAX_SAVE_BYTES || !readSave(text)) throw new Error('This save would be unreadable');
   localStorage.setItem(KEY, text);
@@ -45,7 +45,7 @@ function show(next: State) {
 
 export const current = () => (state ??= load());
 
-export function updateSave(change: (save: SaveV1) => SaveV1) {
+export function updateSave(change: (save: Save) => Save) {
   // Another tab may have saved since. What is only in memory must not be replaced by what is stored.
   const { save: before, damaged } = current().kept ? load() : current();
   const save = { ...change(before), updatedAt: new Date().toISOString() };
@@ -62,7 +62,7 @@ export function updateSave(change: (save: SaveV1) => SaveV1) {
 }
 
 /** Replaces everything, after copying what was there. False if that failed: then nothing has changed. */
-export function replaceSave(save: SaveV1): boolean {
+export function replaceSave(save: Save): boolean {
   try {
     const old = localStorage.getItem(KEY);
     if (old !== null) localStorage.setItem(readSave(old) ? BACKUP : DAMAGED, old);
@@ -75,7 +75,7 @@ export function replaceSave(save: SaveV1): boolean {
 }
 
 /** Reads a file the player picked, without changing anything. */
-export async function openFile(file: File, stepIds: readonly string[]): Promise<SaveV1 | 'tooBig' | 'unreadable'> {
+export async function openFile(file: File, stepIds: readonly string[]): Promise<Save | 'tooBig' | 'unreadable'> {
   if (file.size > MAX_SAVE_BYTES) return 'tooBig';
   const save = readSave(await file.text().catch(() => ''));
   return save ? keepKnown(save, stepIds) : 'unreadable';

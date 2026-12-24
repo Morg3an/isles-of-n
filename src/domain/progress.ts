@@ -1,4 +1,4 @@
-import type { SaveV1 } from './save';
+import type { Save } from './save';
 
 /** What must be finished before each island opens, in the order of the table in docs/world.md. */
 export const NEEDS: Readonly<Record<string, readonly string[]>> = {
@@ -28,7 +28,7 @@ interface Lesson { id: string; steps: readonly string[] }
 export interface Island<L extends Lesson> { id: string; name: string; needs: readonly string[]; lessons: readonly L[] }
 
 /** What is open and finished, and the island to go to next. */
-export function progress<L extends Lesson>(all: readonly Island<L>[], steps: SaveV1['steps']) {
+export function progress<L extends Lesson>(all: readonly Island<L>[], steps: Save['steps']) {
   const counted = all.map((island) => {
     const lessons = island.lessons.map((lesson) => {
       const done = lesson.steps.filter((step) => `${island.id}/${lesson.id}/${step}` in steps).length;

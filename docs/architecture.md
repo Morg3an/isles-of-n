@@ -82,20 +82,29 @@ The tree has no types, so `sort()` on a list of words is remarked on too.
 `localStorage`, under one key: `isles-of-n`.
 
 ```ts
-interface SaveV1 {
-  version: 1;
+interface Save {
+  version: 2;
   updatedAt: string;
   xp: number;
   steps: Record<string, { doneAt: string }>;              // "lighthouse-point/halving/fix"
-  reviews: Record<string, { stage: 0 | 1 | 2 | 3 | 4; dueOn: string }>;
+  reviews: Record<string, { stage: 0 | 1 | 2 | 3 | 4; dueOn: string } | { stage: 5 }>; // 5 is learned
   drafts: Record<string, string>;                         // half-done work: code, or JSON that the step checks
   daysPlayed: string[];                                   // local dates
-  settings: { look: Look; genny: 'on' | 'calm' | 'off' }; // Look is in domain/style.ts
+  skipped: string[];                                      // islands opened by a skip check
+  best: Record<string, number>;                           // best score per minigame
+  bosses: Record<string, { beatenAt: string }>;
+  settings: {
+    look: Look;                                           // in domain/style.ts
+    genny: 'on' | 'calm' | 'off';
+    sound: boolean;
+    rest: number | 'off';                                 // minutes, 10 to 60
+  };
 }
 ```
 
 - Every read and write is wrapped, because storage can be missing, full or blocked. The game must still play, with a notice that progress will not be kept.
 - Dates are the player's local date, never a UTC date cut from `toISOString()`.
+- A save from version 1 is upgraded when it is read, and stored as version 2 at the next change. What it lacked starts as it does for a new player.
 - A new version ships with a function that upgrades the old one, and a test using a real old save.
 - A new setting changes the save format, because unknown and missing keys are refused. It needs a new version once players have saves.
 - An unreadable save is copied to `isles-of-n-damaged` before a new one is written, and a notice says so. An import copies the save it replaces to `isles-of-n-backup`.

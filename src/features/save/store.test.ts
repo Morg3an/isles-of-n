@@ -37,6 +37,20 @@ test('progress survives a reload', async () => {
   expect(kept).toBe(true);
 });
 
+test('a version 1 save opens from the browser and from a file, and is stored as version 2', async () => {
+  const { sound, rest, ...settings } = EMPTY_SAVE.settings;
+  const { skipped, best, bosses, ...common } = finish(ONE)(EMPTY_SAVE);
+  const old = JSON.stringify({ ...common, version: 1, settings });
+  stored.set(KEY, old);
+  const { current, updateSave, openFile } = await open();
+  const upgraded = { ...common, skipped, best, bosses, settings: { ...settings, sound, rest } };
+  expect(current()).toEqual({ save: upgraded, kept: true, damaged: false });
+  expect(await openFile(new File([old], 'a.json'), [ONE])).toEqual(upgraded);
+  updateSave(finish(TWO));
+  expect(JSON.parse(stored.get(KEY) ?? '')).toMatchObject({ version: 2, steps: { [ONE]: common.steps[ONE], [TWO]: {} } });
+  expect(stored.has(DAMAGED)).toBe(false);
+});
+
 test('keeps what another tab saved in the meantime', async () => {
   const here = await open();
   here.current();

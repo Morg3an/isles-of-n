@@ -1,6 +1,6 @@
 # 015: Save version 2
 
-**Status:** todo
+**Status:** review
 **Depends on:** 014
 **Read first:** `docs/architecture.md`, `docs/security.md`
 
@@ -17,9 +17,9 @@ The save has a place for everything else the first release needs, and a save fro
 
 ## Accepted when
 
-- [ ] A real version 1 save opens with nothing lost, both from the browser and as an import. Unit tests use a saved copy of one
-- [ ] A damaged or oversized version 2 save is refused, as in version 1
-- [ ] `docs/architecture.md` shows the new shape
+- [x] A real version 1 save opens with nothing lost, both from the browser and as an import. Unit tests use a saved copy of one
+- [x] A damaged or oversized version 2 save is refused, as in version 1
+- [x] `docs/architecture.md` shows the new shape
 
 ## Notes
 
@@ -29,8 +29,15 @@ The save has a place for everything else the first release needs, and a save fro
 
 ## Handover
 
-_Filled in by the agent: what changed, how each point was checked, what was not tested._
+`src/domain/save.ts` holds both shapes. `readSave` checks a save against its own version, then upgrades version 1. The rest of the game sees only version 2, so the type is now called `Save`.
+
+- **Old saves:** the version 1 save in `save.test.ts` is unchanged and opens with nothing lost. `store.test.ts` opens one from the browser and as a file. `save.spec.ts` does the same in a real browser
+- **Refused:** unit tests cover each new field, a version 2 key inside version 1, and version 3. The size limit is the same for both versions
+- **Learned lessons:** stage 5 has no date, see decision 64
+
+**Not tested:** Safari, real phones.
 
 ## Found along the way
 
-_Other work noticed but not done._
+- For task 040 and 043: `best` and `bosses` accept any id, because there is no list of them in the code yet. Add one, and let `keepKnown` drop the rest
+- For the next save version: a tab still running the old code reads a newer save as damaged. If the player finishes a step there, it copies the save to `isles-of-n-damaged` and starts again. This cannot matter for version 2, because no lesson was live before it

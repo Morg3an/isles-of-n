@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+// From version 1, so these tests also show that an old save still opens.
 const SAVE = {
   version: 1,
   updatedAt: '2026-12-22T09:30:00.000Z',
@@ -47,6 +48,7 @@ test('a save moves between browsers as a file, by keyboard, and survives a reloa
   await page.getByRole('button', { name: 'Download my progress' }).press('Enter');
   const file = await download;
   expect(file.suggestedFilename()).toBe('isles-of-n-save.json');
+  expect(JSON.parse(readFileSync(await file.path(), 'utf8'))).toMatchObject({ version: 2, daysPlayed: SAVE.daysPlayed });
   const other = await browser.newPage();
   await other.goto('/logbook');
   await pick(other, readFileSync(await file.path(), 'utf8'));

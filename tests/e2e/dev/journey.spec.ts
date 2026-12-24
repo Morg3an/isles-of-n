@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect as baseExpect, test, type Locator, type Page } from '@playwright/test';
 import { halving } from '../../../content/en/lighthouse-point/halving.lesson';
-import { EMPTY_SAVE, type SaveV1 } from '../../../src/domain/save';
+import { EMPTY_SAVE, type Save } from '../../../src/domain/save';
 
 // The development server compiles the editor, the stripper and the worker on first use.
 const expect = baseExpect.configure({ timeout: 15_000 });
@@ -102,7 +102,7 @@ for (const [way, { go, press }] of Object.entries(WAYS)) {
 
 test('the last step leads back to one that was skipped', async ({ page }) => {
   const steps = Object.fromEntries(halving.steps.filter(({ id }) => id !== 'estimate').map(({ id }) => [`lighthouse-point/halving/${id}`, { doneAt: '2026-12-23T10:00:00.000Z' }]));
-  const save: SaveV1 = { ...EMPTY_SAVE, steps };
+  const save: Save = { ...EMPTY_SAVE, steps };
   await page.addInitScript((text) => localStorage.setItem('isles-of-n', text), JSON.stringify(save));
   await page.goto('/island/lighthouse-point/halving');
   // Before React is ready, a press does nothing.

@@ -1,14 +1,14 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import type { SaveV1 } from '@/domain/save';
+import type { Save } from '@/domain/save';
 import { Dialog } from '@/ui/dialog';
 import { Button, Panel } from '@/ui/kit';
 import { messages } from '../../../messages/en';
 import * as css from './save.css';
 import { openFile, replaceSave, useSave } from './store';
 
-function download(save: SaveV1) {
+function download(save: Save) {
   const link = document.createElement('a');
   // Not indented: that could take a big save over the limit for opening it again.
   const text = JSON.stringify({ ...save, updatedAt: new Date().toISOString() });
@@ -19,13 +19,13 @@ function download(save: SaveV1) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
-const summary = ({ steps, drafts, daysPlayed }: SaveV1) =>
+const summary = ({ steps, drafts, daysPlayed }: Save) =>
   messages.save.summary(Object.keys(steps).length, Object.keys(drafts).length, daysPlayed.length);
 
 /** `stepIds` are all the steps there are. The page passes them, since a client component must not import content. */
 export function SavePanel({ stepIds }: { stepIds: readonly string[] }) {
   const { save } = useSave();
-  const [next, setNext] = useState<SaveV1>();
+  const [next, setNext] = useState<Save>();
   const [asking, setAsking] = useState(false);
   const [message, setMessage] = useState('');
   const picker = useRef<HTMLInputElement>(null);

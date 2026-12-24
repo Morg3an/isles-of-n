@@ -4,8 +4,8 @@ import { EMPTY_SAVE, finishStep, keepDraft, keepKnown, readDraft, readSave } fro
 
 const STEP = 'lighthouse-point/sample/learn';
 
-// A save as version 1 writes it. Keep it unchanged when there is a version 2, to test the upgrade.
-const GOOD = {
+// A save as version 1 wrote it. Never change it: it tests the upgrade.
+const V1 = {
   version: 1,
   updatedAt: '2026-12-22T09:30:00.000Z',
   xp: 40,
@@ -23,8 +23,18 @@ const GOOD = {
     genny: 'on',
   },
 };
+const GOOD = {
+  ...V1,
+  version: 2,
+  reviews: { ...V1.reviews, 'lighthouse-point/halving': { stage: 5 } },
+  skipped: ['array-row'],
+  best: { 'any-invasion': 1200 },
+  bosses: { 'some-boss': { beatenAt: '2026-12-22T09:30:00.000Z' } },
+  settings: { ...V1.settings, sound: false, rest: 40 },
+};
 const { look } = GOOD.settings;
-const withLook = (change: object) => ({ settings: { ...GOOD.settings, look: { ...look, ...change } } });
+const withSettings = (change: object) => ({ settings: { ...GOOD.settings, ...change } });
+const withLook = (change: object) => withSettings({ look: { ...look, ...change } });
 const withStyle = (change: object) => withLook({ style: { ...look.style, ...change } });
 const read = (change: object) => readSave(JSON.stringify({ ...GOOD, ...change }));
 
@@ -35,10 +45,45 @@ test('reads a good save, and an empty one', () => {
   expect(readSave(JSON.stringify(EMPTY_SAVE))).toEqual(EMPTY_SAVE);
 });
 
+test('a version 1 save opens as version 2, with nothing lost', () => {
+  expect(readSave(JSON.stringify(V1))).toEqual({
+    ...V1,
+    version: 2,
+    skipped: [],
+    best: {},
+    bosses: {},
+    settings: { ...V1.settings, sound: true, rest: 25 },
+  });
+});
+
 test.each<[string, object]>([
-  ['another version', { version: 2 }],
+  ['a key from version 2', { skipped: [] }],
+  ['a setting from version 2', { settings: { ...V1.settings, sound: true } }],
+  ['a review stage from version 2', { reviews: { 'a/b': { stage: 5 } } }],
+  ['XP below zero', { xp: -1 }],
+])('refuses a version 1 save with %s', (_, change) => {
+  expect(readSave(JSON.stringify({ ...V1, ...change }))).toBeUndefined();
+});
+
+test.each([10, 60, 'off'])('allows a rest reminder of %s', (rest) => {
+  expect(read(withSettings({ rest }))?.settings.rest).toBe(rest);
+});
+
+test.each<[string, object]>([
+  ['another version', { version: 3 }],
+  ['no version', { version: undefined }],
+  ['a rest reminder that comes too often', withSettings({ rest: 9 })],
+  ['a rest reminder that comes too late', withSettings({ rest: 61 })],
+  ['a sound setting that is text', withSettings({ sound: 'on' })],
+  ['a best score below zero', { best: { 'any-invasion': -1 } }],
+  ['a boss without a date', { bosses: { 'some-boss': {} } }],
+  ['a skipped island that is not an id', { skipped: ['<b>'] }],
+  ['too many skipped islands', { skipped: Array(101).fill('array-row') }],
+  ['a review stage that does not exist', { reviews: { 'a/b': { stage: 6 } } }],
+  ['a waiting review without a date', { reviews: { 'a/b': { stage: 4 } } }],
+  ['a learned lesson with a date', { reviews: { 'a/b': { stage: 5, dueOn: '2026-12-23' } } }],
   ['an unknown key', { admin: true }],
-  ['an unknown key in the settings', { settings: { ...GOOD.settings, admin: true } }],
+  ['an unknown key in the settings', withSettings({ admin: true })],
   ['a missing key', { drafts: undefined }],
   ['a colour with more CSS after it', withStyle({ start: '#0a2a66, url(https://x.test/a)' })],
   ['a colour with a line break after it', withStyle({ start: '#0a2a66\n' })],
@@ -71,9 +116,14 @@ test('__proto__ never gets through', () => {
   expect(save?.steps).not.toHaveProperty('doneAt');
 });
 
+test('drops skipped islands that do not exist', () => {
+  const save = { ...EMPTY_SAVE, skipped: ['array-row', 'no-such-island', 'constructor'] };
+  expect(keepKnown(save, []).skipped).toEqual(['array-row']);
+});
+
 test('drops progress for lessons and steps that do not exist', () => {
   const save = readSave(JSON.stringify(GOOD)) ?? EMPTY_SAVE;
-  expect(keepKnown(save, [STEP])).toEqual({ ...GOOD, drafts: {} });
+  expect(keepKnown(save, [STEP])).toEqual({ ...GOOD, reviews: V1.reviews, drafts: {} });
   expect(keepKnown(save, [])).toEqual({ ...GOOD, steps: {}, reviews: {}, drafts: {} });
 });
 

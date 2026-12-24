@@ -1,5 +1,5 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
-import { EMPTY_SAVE, type SaveV1 } from '../../../src/domain/save';
+import { EMPTY_SAVE, type Save } from '../../../src/domain/save';
 import { DEFAULT_LOOK, PALETTES, PRESETS } from '../../../src/domain/style';
 
 // The development server compiles the editor, the stripper and the worker on first use.
@@ -171,7 +171,7 @@ test('390 px with a keyboard open: the line being typed stays between the bars',
 // The unit tests check these two palettes against every preset.
 for (const name of ['Compiler blue', 'Daylight'] as const) {
   test(`${name}: the code colours are the ones the contrast guard checks`, async ({ page }) => {
-    const save: SaveV1 = { ...EMPTY_SAVE, settings: { ...EMPTY_SAVE.settings, look: { ...DEFAULT_LOOK, style: PRESETS[name] } } };
+    const save: Save = { ...EMPTY_SAVE, settings: { ...EMPTY_SAVE.settings, look: { ...DEFAULT_LOOK, style: PRESETS[name] } } };
     await page.addInitScript((text) => localStorage.setItem('isles-of-n', text), JSON.stringify(save));
     await open(page);
     await write(page, 'let text: string = "one"; // two\n3;');
