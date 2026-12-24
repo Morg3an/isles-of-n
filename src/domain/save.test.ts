@@ -24,8 +24,11 @@ const V1 = {
   },
 };
 const GOOD = {
-  ...V1,
   version: 2,
+  updatedAt: V1.updatedAt,
+  steps: V1.steps,
+  drafts: V1.drafts,
+  daysPlayed: V1.daysPlayed,
   reviews: { ...V1.reviews, 'lighthouse-point/halving': { stage: 5 } },
   skipped: ['array-row'],
   best: { 'any-invasion': 1200 },
@@ -45,10 +48,10 @@ test('reads a good save, and an empty one', () => {
   expect(readSave(JSON.stringify(EMPTY_SAVE))).toEqual(EMPTY_SAVE);
 });
 
-test('a version 1 save opens as version 2, with nothing lost', () => {
+test('a version 1 save opens as version 2, with only its XP number left out', () => {
   expect(readSave(JSON.stringify(V1))).toEqual({
-    ...V1,
-    version: 2,
+    ...GOOD,
+    reviews: V1.reviews,
     skipped: [],
     best: {},
     bosses: {},
@@ -94,7 +97,7 @@ test.each<[string, object]>([
   ['an angle that is text', withStyle({ angle: '165' })],
   ['an unknown hover', withLook({ hover: 'explode' })],
   ['unknown Genny colours', withLook({ genny: 'constructor' })],
-  ['XP below zero', { xp: -1 }],
+  ['an XP number, as in version 1', { xp: 0 }],
   ['a step id with two parts', { steps: { 'lighthouse-point/sample': { doneAt: GOOD.updatedAt } } }],
   ['a day that does not exist', { daysPlayed: ['2026-02-30'] }],
   ['too many days', { daysPlayed: Array(10_001).fill('2026-12-22') }],

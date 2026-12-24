@@ -40,7 +40,7 @@ test('progress survives a reload', async () => {
 test('a version 1 save opens from the browser and from a file, and is stored as version 2', async () => {
   const { sound, rest, ...settings } = EMPTY_SAVE.settings;
   const { skipped, best, bosses, ...common } = finish(ONE)(EMPTY_SAVE);
-  const old = JSON.stringify({ ...common, version: 1, settings });
+  const old = JSON.stringify({ ...common, version: 1, xp: 0, settings });
   stored.set(KEY, old);
   const { current, updateSave, openFile } = await open();
   const upgraded = { ...common, skipped, best, bosses, settings: { ...settings, sound, rest } };

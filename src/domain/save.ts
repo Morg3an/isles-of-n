@@ -38,14 +38,19 @@ const settings = { look, genny: z.enum(GENNY_SETTINGS) };
 /** The same in both versions. */
 const shared = {
   updatedAt: z.iso.datetime(),
-  xp: z.int().check(z.minimum(0)),
   steps: byId(3, z.strictObject({ doneAt: z.iso.datetime() })),
   drafts: byId(3, z.string().check(z.maxLength(50_000))),
   daysPlayed: z.array(z.iso.date()).check(z.maxLength(10_000)),
 };
 
 // What version 1 wrote. Only for opening old saves.
-const saveV1 = z.strictObject({ version: z.literal(1), ...shared, reviews: byId(2, waiting), settings: z.strictObject(settings) });
+const saveV1 = z.strictObject({
+  version: z.literal(1),
+  ...shared,
+  xp: z.int().check(z.minimum(0)),
+  reviews: byId(2, waiting),
+  settings: z.strictObject(settings),
+});
 
 const saveV2 = z.strictObject({
   version: z.literal(2),
@@ -63,7 +68,6 @@ export type Save = z.infer<typeof saveV2>;
 export const EMPTY_SAVE: Save = {
   version: 2,
   updatedAt: '1970-01-01T00:00:00Z',
-  xp: 0,
   steps: {},
   reviews: {},
   drafts: {},
@@ -74,12 +78,15 @@ export const EMPTY_SAVE: Save = {
   settings: { look: DEFAULT_LOOK, genny: 'on', sound: true, rest: 25 },
 };
 
-/** What version 1 did not have starts as it does for a new player. */
-const upgrade = (old: z.infer<typeof saveV1>): Save => ({
+/** What version 1 did not have starts as it does for a new player. Its XP was always 0, and is left out. */
+const upgrade = ({ updatedAt, steps, reviews, drafts, daysPlayed, settings: old }: z.infer<typeof saveV1>): Save => ({
   ...EMPTY_SAVE,
-  ...old,
-  version: 2,
-  settings: { ...EMPTY_SAVE.settings, ...old.settings },
+  updatedAt,
+  steps,
+  reviews,
+  drafts,
+  daysPlayed,
+  settings: { ...EMPTY_SAVE.settings, ...old },
 });
 
 /** Undefined if anything at all is wrong. */

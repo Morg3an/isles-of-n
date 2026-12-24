@@ -31,9 +31,10 @@ The save has a place for everything else the first release needs, and a save fro
 
 `src/domain/save.ts` holds both shapes. `readSave` checks a save against its own version, then upgrades version 1. The rest of the game sees only version 2, so the type is now called `Save`.
 
-- **Old saves:** the version 1 save in `save.test.ts` is unchanged and opens with nothing lost. `store.test.ts` opens one from the browser and as a file. `save.spec.ts` does the same in a real browser
+- **Old saves:** the version 1 save in `save.test.ts` is unchanged and opens with only its XP number left out. `store.test.ts` opens one from the browser and as a file. `save.spec.ts` does the same in a real browser
 - **Refused:** unit tests cover each new field, a version 2 key inside version 1, and version 3. The size limit is the same for both versions
 - **Learned lessons:** stage 5 has no date, see decision 64
+- **XP:** version 2 has no `xp` number, see decision 65. The upgrade drops the old one, which nothing ever raised above 0. This was changed after version 2 was first pushed, but while every lesson was still a draft, so it needs no version 3
 
 **Not tested:** Safari, real phones.
 

@@ -70,6 +70,7 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 62 | 2026-12-24 | The About page shows the GitHub name Morg3an, the GitHub link and issues for contact, the AI line and a privacy note. Security problems are reported privately on GitHub | No email address or other personal detail is published | M |
 | 63 | 2026-12-24 | Two beginners test the game after Array Row, and five before release | If the lesson shape is wrong, we learn it early | M |
 | 64 | 2026-12-24 | In save version 2, review stage 5 means learned, and has no date. Adds to 50 | "Learned" and "not reviewed yet" must not look the same | M |
+| 65 | 2026-12-24 | The save holds no XP. The total is worked out from finished steps and beaten bosses. Adds to 57 | Players who finish steps before XP exists still get it, and the total cannot disagree with the steps | M |
 
 ## Open questions
 
