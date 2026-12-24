@@ -18,7 +18,7 @@ That pause is over. The rest comes in this order, one lesson per task. The task 
 4. **Type Cove.** 019 values and types. 020 arrays and objects. 021 functions and reading errors. 022 Build. 023 skip check.
 5. **Array Row.** 024 why `nums[500]` is fast. 025 counting steps and Big O. 026 strings, and adding at the front. 027 prefix sums. 028 Build. 029 two playtests, and fixes.
 6. **Stack Tower.** 030 push and pop. 031 balanced brackets. 032 next bigger number, the first to cut if this phase gets too long. 033 Build.
-7. **Coming back.** 034 reviews and the logbook. 035 style lab with presets. 036 custom gradients. 037 XP and three new colours for Genny. 038 rest reminders. 039 sound.
+7. **Coming back.** 034 reviews and the logbook. A finished lesson with no review entry gets its first review one day after its last step. 035 style lab with presets. 036 custom gradients. 037 XP, worked out from the save (decision 65), and three new colours for Genny. 038 rest reminders. 039 sound.
 8. **Play.** 040 a shared game frame and Any Invasion. 041 Bracket Stack. 042 Big O Race. 043 The Infinite Loop.
 9. **Release.** 044 Library, with links for four islands. 045 About. 046 `SECURITY.md` and a CSP review. 047 `CONTRIBUTING.md`, covering the review steps and the two licences, before the repo is announced. 048 playtests with five beginners, and fixes.
 
