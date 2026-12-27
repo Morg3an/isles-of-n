@@ -1,6 +1,6 @@
 # 015: Save version 2
 
-**Status:** review
+**Status:** done
 **Depends on:** 014
 **Read first:** `docs/architecture.md`, `docs/security.md`
 
