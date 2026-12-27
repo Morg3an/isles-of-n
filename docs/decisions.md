@@ -71,6 +71,7 @@ Who decided: **M** is Morgan. **P** was proposed while writing these docs and st
 | 63 | 2026-12-24 | Two beginners test the game after Array Row, and five before release | If the lesson shape is wrong, we learn it early | M |
 | 64 | 2026-12-24 | In save version 2, review stage 5 means learned, and has no date. Adds to 50 | "Learned" and "not reviewed yet" must not look the same | M |
 | 65 | 2026-12-24 | The save holds no XP. The total is worked out from finished steps and beaten bosses. Adds to 57 | Players who finish steps before XP exists still get it, and the total cannot disagree with the steps | M |
+| 66 | 2026-12-27 | Vercel previews show draft lessons. The live site still never does. Adds to 11 | Testers can play a draft on any phone, before it is reviewed | M |
 
 ## Open questions
 

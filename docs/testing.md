@@ -40,6 +40,18 @@ Morgan does this, because it needs a deployment.
 3. Run `PREVIEW_URL=https://the-address.vercel.app bunx playwright test e2e/runner.spec`
 4. Turn the protection back on.
 
+## Showing drafts to testers
+
+A Vercel preview shows draft lessons, and the live site never does. Morgan does this:
+
+1. Push a branch other than `main`, and copy the branch's address from Vercel. It stays the same when you push again, so testers keep their progress.
+2. Turn off protection for previews, as above. Anyone with the address can then open every preview.
+3. Turn it back on when the testing is over.
+
+If a preview has no drafts, check in Vercel, under Settings, Environment Variables, that system environment variables are exposed, then deploy again.
+
+## Running WebKit
+
 WebKit needs system libraries that some Linux systems lack. Leave it out with `--project=chromium --project=firefox`, or run it in Playwright's container.
 
 ## CI

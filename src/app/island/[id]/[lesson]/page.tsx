@@ -6,7 +6,7 @@ import { onSea } from '@/ui/world.css';
 import { islands } from '../../../../../content/published';
 import { messages } from '../../../../../messages/en';
 
-// Every lesson page is built ahead of time. Any other address is a 404, and so is a draft in production.
+// Every lesson page is built ahead of time. Any other address is a 404, and so is a draft on the live site.
 export const dynamicParams = false;
 
 export const generateStaticParams = () => islands.flatMap(({ id, lessons }) => lessons.map((lesson) => ({ id, lesson: lesson.id })));
