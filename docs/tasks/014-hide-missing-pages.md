@@ -1,6 +1,6 @@
 # 014: Hide links to missing pages
 
-**Status:** review
+**Status:** done
 **Depends on:** 012
 **Read first:** `docs/roadmap.md`
 

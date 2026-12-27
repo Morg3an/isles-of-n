@@ -7,7 +7,7 @@ Content is typed data in `content/en/`. A mistake in its shape fails the type ch
 ```
 content/
   types.ts
-  published.ts           what pages read: leaves drafts out of production
+  published.ts           what pages read: leaves drafts out of the live site
   en/
     islands.ts             every island on the map, in the order of world.md
     lighthouse-point/
@@ -65,7 +65,7 @@ Ids are permanent once released. Use lower case with hyphens.
 3. Morgan plays it and edits it.
 4. Morgan sets `status: 'reviewed'` and the date.
 
-Drafts appear in development with a "Draft" label. The production build leaves them out. Pages must read `content/published.ts` in a server component: a client component would carry every draft in its script. The one exception is `/logbook`, which takes only the step ids of every lesson, so that importing a save keeps progress in a lesson that is back in draft. If a reviewed lesson's content changes later, it goes back to `draft`.
+Drafts appear in development and on Vercel previews, with a "Draft" label. The live site leaves them out. Pages must read `content/published.ts` in a server component: a client component would carry every draft in its script. The one exception is `/logbook`, which takes only the step ids of every lesson, so that importing a save keeps progress in a lesson that is back in draft. If a reviewed lesson's content changes later, it goes back to `draft`.
 
 Lessons from outside contributors follow the same four steps, whether or not AI helped write them. Read their code before running it: see `security.md`.
 
@@ -77,7 +77,7 @@ The About page carries this line:
 
 > Lessons are drafted with AI, then checked and edited by a person before they're published.
 
-Say only "AI". Do not name a company, model or product, on the site or in the README. The line must stay true: it is why drafts never ship.
+Say only "AI". Do not name a company, model or product, on the site or in the README. The line must stay true: it is why drafts never reach the live site.
 
 ## What the content check proves
 

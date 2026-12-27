@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { lighthousePoint } from '../content/en/lighthouse-point/island';
 import { sample } from '../content/en/lighthouse-point/sample.lesson';
 import { withoutDrafts } from '../content/published';
@@ -7,6 +7,8 @@ import { checkContent } from './content-checks';
 
 const FILE = 'content/en/lighthouse-point/sample.lesson.ts';
 const check = (island: Partial<Island>, files = [FILE]) => checkContent([{ ...lighthousePoint, lessons: [sample], ...island }], files);
+
+afterEach(() => vi.unstubAllEnvs());
 
 /** One step of the sample lesson, changed. Alone, because checking the others every time is slow. */
 function broken(id: string, change: object): string[] {
@@ -141,4 +143,18 @@ test('production keeps reviewed lessons only', () => {
   const reviewed: Lesson = { ...sample, id: 'done', review: { status: 'reviewed', reviewedOn: '2026-12-22' } };
   const [island] = withoutDrafts([{ ...lighthousePoint, lessons: [sample, reviewed] }]);
   expect(island?.lessons).toEqual([reviewed]);
+});
+
+test.each([
+  ['development', undefined, true],
+  ['production', 'preview', true],
+  ['production', 'production', false],
+  ['production', undefined, false],
+])('with NODE_ENV %s and VERCEL_ENV %s, drafts are shown: %s', async (node, vercel, shown) => {
+  vi.stubEnv('NODE_ENV', node);
+  vi.stubEnv('VERCEL_ENV', vercel);
+  vi.resetModules();
+  const { islands, showsDrafts } = await import('../content/published');
+  expect(showsDrafts).toBe(shown);
+  expect(islands.flatMap(({ lessons }) => lessons).some(({ review }) => review.status === 'draft')).toBe(shown);
 });
